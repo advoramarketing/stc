@@ -1,0 +1,5 @@
+/* Basis onder het ontwerp. De stijlen van het ontwerp zelf staan in design.css. */
+:root{color-scheme:light}
+html{scroll-padding-top:96px}
+body{margin:0;padding:0}
+[hidden]:not([hidden=until-found i]){display:none!important}
