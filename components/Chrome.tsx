@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { SITE, type Season } from "@/lib/data";
+import { usePathname } from "next/navigation";
+import { SITE } from "@/lib/data";
 import { Icon } from "./Icon";
 import { cartCount, useSite } from "./Providers";
 
@@ -37,6 +37,7 @@ export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
+  if (path.startsWith("/admin")) return null;
   return (
     <header className="site">
       <div className="wrap">
@@ -65,6 +66,7 @@ export function Header() {
 export function ShopBar() {
   const { cart, hop, openMand } = useSite();
   const n = cartCount(cart);
+  if (usePathname().startsWith("/admin")) return null;
   return (
     <header className="shopbar">
       <div className="wrap">
@@ -83,15 +85,8 @@ export function ShopBar() {
   );
 }
 
-const SEASONS: [Season, string][] = [
-  ["kerst", "kerst"],
-  ["zomer", "zomer"],
-  ["jaar", "rest van het jaar"],
-];
-
 export function Footer() {
-  const { season, setSeason } = useSite();
-  const router = useRouter();
+  if (usePathname().startsWith("/admin")) return null;
   return (
     <footer>
       <div className="wrap">
@@ -103,7 +98,7 @@ export function Footer() {
           <li data-in="kerst">
             <Link href="/kerstassortiment">Kerstassortiment</Link>
           </li>
-          <li>
+          <li data-in="zomer">
             <Link href="/smaken-van-de-week">Smaken van de week</Link>
           </li>
           {[LEFT[2], ...RIGHT].map((i) => (
@@ -127,23 +122,6 @@ export function Footer() {
           <span>
             {SITE.naam}, {SITE.btw}
           </span>
-          {/* Voorbeeldschakelaar: laat de drie seizoenen zien. Moet weg voor de site live gaat. */}
-          <div className="sw" role="group" aria-label="Voorbeeldweergave">
-            Toon de site in{" "}
-            {SEASONS.map(([s, label]) => (
-              <button
-                key={s}
-                aria-pressed={season === s}
-                onClick={() => {
-                  setSeason(s);
-                  router.push("/");
-                  scrollTo(0, 0);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </footer>

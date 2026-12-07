@@ -1,29 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { type Prijs, euro } from "@/lib/settings";
+import { getSettings } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "IJs en prijzen",
   description: "Onze vaste smaken roomijs en sorbet, met de prijzen per bol, per halve liter en per liter.",
 };
 
-const ROOM = ["Vanille", "Domino", "Chocolade", "Mokka", "Speculoos", "Praliné", "Salted caramel", "Witte chocolade", "Pistache", "Yoghurt-bosvruchten", "Griekse yoghurt-passievrucht", "Kers", "Aardbei", "Banaan", "Meloen"];
-const SORBET = ["Limoncello", "Framboos", "Donkere chocolade", "Mango"];
-/* Prijzen van zomer 2025, nog te bevestigen. */
-const IJS: [string, string][] = [["1 bol", "3,00"], ["2 bollen", "5,00"], ["Extra bol", "2,00"], ["Halve liter", "9,00"], ["Liter", "16,00"]];
-const EXTRA: [string, string][] = [["Luikse wafel", "3,00"], ["Discodip", "0,50"], ["M&M’s of marshmallow", "1,00"], ["Brésilienne of hagelslag", "1,00"], ["Warme of frisse drank", "3,00"]];
-
-const Lijst = ({ items }: { items: [string, string][] }) => (
+const Lijst = ({ items }: { items: Prijs[] }) => (
   <ul>
-    {items.map(([n, p]) => (
-      <li key={n}>
-        <span>{n}</span>
-        <b>€ {p}</b>
+    {items.map((x) => (
+      <li key={x.naam}>
+        <span>{x.naam}</span>
+        <b>{euro(x.prijs, true)}</b>
       </li>
     ))}
   </ul>
 );
 
-export default function Page() {
+export default async function Page() {
+  const s = await getSettings();
   return (
     <div className="page wrap">
       <div className="smk">
@@ -32,32 +29,32 @@ export default function Page() {
         </figure>
         <div>
           <h1>IJs en prijzen</h1>
-          <p className="lead">Deze smaken vind je altijd in onze toog. In juli en augustus komen er elke dag drie bij.</p>
+          <p className="lead">Deze smaken vind je altijd in onze toog. In de zomer komen er elke dag drie bij.</p>
           <h2>Roomijs</h2>
           <ul className="gr">
-            {ROOM.map((s) => (
+            {s.roomijs.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
           <h2>Sorbet, zonder lactose</h2>
           <ul className="gr so">
-            {SORBET.map((s) => (
+            {s.sorbet.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
-          <Link className="btn soft" href="/smaken-van-de-week">
+          <Link className="btn soft" data-in="zomer" href="/smaken-van-de-week">
             Smaken van de week
           </Link>
           <div className="krt">
             <div>
               <h2>IJs</h2>
-              <Lijst items={IJS} />
+              <Lijst items={s.prijzenIjs} />
             </div>
             <div>
               <h2>Wafels en extra’s</h2>
-              <Lijst items={EXTRA} />
+              <Lijst items={s.prijzenExtra} />
             </div>
-            <p className="note">Prijzen van zomer 2025, nog te bevestigen.</p>
+            {s.prijsNota && <p className="note">{s.prijsNota}</p>}
           </div>
         </div>
       </div>

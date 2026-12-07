@@ -1,19 +1,19 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SIZES, type Season, belgianToday, seasonOf } from "@/lib/data";
+import type { Settings } from "@/lib/settings";
 
 /* ---------- mandje ---------- */
 /* Sleutel: "taart|personen", waarde: aantal. */
 export type Cart = Record<string, number>;
 export const split = (k: string) => k.split("|") as [string, string];
-export const cartTotal = (c: Cart) => Object.entries(c).reduce((s, [k, n]) => s + n * SIZES[+split(k)[1]], 0);
+export const cartTotal = (c: Cart, s: Settings) => Object.entries(c).reduce((t, [k, n]) => t + n * (s.taartPrijzen[+split(k)[1]] || 0), 0);
 export const cartCount = (c: Cart) => Object.values(c).reduce((a, b) => a + b, 0);
 const KEY = "stc-mand";
 
 type Ctx = {
-  season: Season;
-  setSeason: (s: Season) => void;
+  settings: Settings;
+  total: number;
   calm: boolean;
   cart: Cart;
   add: (id: string, persons: number, n: number) => void;
@@ -37,9 +37,8 @@ export const useSite = () => {
   return c;
 };
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ settings, children }: { settings: Settings; children: React.ReactNode }) {
   const path = usePathname();
-  const [season, setS] = useState<Season>("jaar");
   const [calm, setCalm] = useState(false);
   const [cart, setCart] = useState<Cart>({});
   const [hop, setHop] = useState(0);
@@ -49,17 +48,20 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [mand, setMand] = useState({ open: false, added: "" });
   const loaded = useRef(false);
 
-  /* Het seizoen staat al op <body> door het script in de layout. */
   useEffect(() => {
-    setS((document.body.dataset.season as Season) || seasonOf(belgianToday()));
     setCalm(matchMedia("(prefers-reduced-motion:reduce)").matches);
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
       const ok: Cart = {};
-      for (const [k, n] of Object.entries(saved)) if (SIZES[+split(k)[1]] && Number.isInteger(n) && (n as number) > 0) ok[k] = Math.min(50, n as number);
+      /* Taarten die intussen niet meer te koop zijn, vallen uit het mandje. */
+      for (const [k, n] of Object.entries(saved)) {
+        const [id, p] = split(k);
+        if (settings.taarten.some((t) => t.id === id && t.actief) && settings.taartPrijzen[+p] && Number.isInteger(n) && (n as number) > 0) ok[k] = Math.min(50, n as number);
+      }
       setCart(ok);
     } catch {}
     loaded.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
@@ -67,14 +69,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
       localStorage.setItem(KEY, JSON.stringify(cart));
     } catch {}
   }, [cart]);
-
-  const setSeason = useCallback((s: Season) => {
-    document.body.dataset.season = s;
-    try {
-      sessionStorage.setItem("stc-seizoen", s);
-    } catch {}
-    setS(s);
-  }, []);
 
   const closeAll = useCallback(() => {
     setVideo(null);
@@ -86,13 +80,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   /* De kerstwinkel heeft een eigen kop en eigen kleuren. */
   useEffect(() => {
     document.body.classList.toggle("shop", path === "/kerstassortiment" || path === "/bestelling");
+    document.body.classList.toggle("beheer", path.startsWith("/admin"));
     closeAll();
   }, [path, closeAll]);
 
   const value = useMemo<Ctx>(
     () => ({
-      season,
-      setSeason,
+      settings,
+      total: cartTotal(cart, settings),
       calm,
       cart,
       add(id, persons, n) {
@@ -122,7 +117,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       openMand: (added = "") => setMand({ open: true, added }),
       closeAll,
     }),
-    [season, setSeason, calm, cart, hop, video, pic, cake, mand, closeAll]
+    [settings, calm, cart, hop, video, pic, cake, mand, closeAll]
   );
   return <C.Provider value={value}>{children}</C.Provider>;
 }

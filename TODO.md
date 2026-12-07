@@ -6,10 +6,9 @@
   Tot dan opent de grote speler zonder beeld. De korte stille voorproefjes werken wel.
 - **Formulieren versturen niets.** Bestelling en contact tonen de mail alleen op het scherm.
   Aansluiten op een maildienst, met kopie naar de klant bij een bestelling.
-- **Smaken van de week zijn verzonnen** (`WEEK` in `lib/data.ts`). Er is nog geen beheerscherm.
-- **Prijzen van zomer 2025**, nog te bevestigen (`app/ijs/page.tsx`). Taartprijzen staan in `SIZES` in `lib/data.ts`.
-- **Voorbeeldschakelaars weghalen:** "Toon de site in kerst / zomer / rest van het jaar" in de voet
-  (`components/Chrome.tsx`) en de dagkiezer op het weekbord (`components/Week.tsx`).
+- **Beheerscherm online zetten.** In Vercel: `ADMIN_PASSWORD` instellen en onder Storage een
+  Upstash Redis-database koppelen. Zonder database toont de site de beginwaarden en lukt opslaan niet.
+- **Echte gegevens invullen via /admin:** de weeksmaken zijn nog verzonnen en de prijzen zijn die van zomer 2025.
 - **Domein** bevestigen: `metadataBase` in `app/layout.tsx` staat op www.st-catherine.be.
 
 ## Later

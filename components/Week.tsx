@@ -1,87 +1,97 @@
 "use client";
 import { useEffect, useState } from "react";
-import { DAYS, DEMO_DAY, belgianToday, dm, seasonOf, weekOf } from "@/lib/data";
+import Link from "next/link";
+import { belgianToday, dm, weekOf } from "@/lib/data";
+import { useSite } from "./Providers";
 
-/* In de zomer: vandaag. Daarbuiten: een voorbeelddag, zodat het weekbord te bekijken blijft. */
-function useDay() {
-  const [base, setBase] = useState(DEMO_DAY);
-  const [day, setDay] = useState(DEMO_DAY);
+/* Vandaag in België. Tot de pagina in de browser draait, is de datum nog niet bekend. */
+function useToday() {
+  const [day, setDay] = useState<Date | null>(null);
   useEffect(() => {
     const check = () => {
       const t = belgianToday();
-      if (seasonOf(t) === "zomer") {
-        setBase((b) => (+b === +t ? b : t));
-        setDay((d) => (+d === +t ? d : t));
-      }
+      setDay((d) => (d && +d === +t ? d : t));
     };
     check();
     const onVis = () => !document.hidden && check();
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
-  return { base, day, setDay };
+  return day;
 }
 
+/* De drie smaken van vandaag, op de homepagina in de zomerversie. */
 export function TodayFlavours() {
-  const { day } = useDay();
-  const n = weekOf(day).find((x) => x.state === "now")!;
+  const { settings } = useSite();
+  const day = useToday();
+  const n = day && weekOf(day, settings.week).find((x) => x.state === "now");
+  if (!n) return null;
+  const smaken = n.f.map((f, i) => ({ f, soort: i < 2 ? "Roomijs" : "Sorbet" })).filter((x) => x.f);
   return (
-    <>
+    <section className="sec wrap" data-in="zomer">
       <div className="mid">
         <h2>Vandaag in de toog</h2>
         <p className="muted">
-          {n.name} {dm(n.date)}. Morgen staan er drie andere.
+          {n.name} {dm(n.date)}. Morgen staan er andere.
         </p>
       </div>
       <ul className="today">
-        {n.f.map((f, i) => (
-          <li key={f}>
-            <small>{i < 2 ? "Roomijs" : "Sorbet"}</small>
-            <strong>{f}</strong>
+        {smaken.map((x) => (
+          <li key={x.f}>
+            <small>{x.soort}</small>
+            <strong>{x.f}</strong>
           </li>
         ))}
       </ul>
-    </>
+      <div className="more">
+        <Link className="btn soft" href="/smaken-van-de-week">
+          De hele week
+        </Link>
+      </div>
+    </section>
   );
 }
 
 export function WeekBoard() {
-  const { base, day, setDay } = useDay();
-  const w = weekOf(day);
-  const idx = (base.getDay() + 6) % 7;
-  const at = (i: number) => new Date(base.getFullYear(), base.getMonth(), base.getDate() - idx + i);
+  const { settings } = useSite();
+  const day = useToday();
+  const w = day ? weekOf(day, settings.week) : [];
   return (
     <>
-      <div className="intro">
-        <h1>Smaken van de week</h1>
-        <p className="lead">
-          Van {dm(w[0].date)} tot en met {dm(w[w.length - 1].date)}. Elke dag twee andere roomijssmaken en een sorbet, naast onze vaste smaken.
-        </p>
+      {/* In de winterversie zijn er geen weeksmaken. */}
+      <div data-in="kerst">
+        <div className="mid">
+          <h1>Smaken van de week</h1>
+          <p className="lead">In de zomer staan hier elke dag extra smaken. Tot dan vind je onze vaste smaken bij IJs en prijzen.</p>
+          <Link className="btn" href="/ijs">
+            IJs en prijzen
+          </Link>
+        </div>
       </div>
-      <ol className="week">
-        {w.map((x) => (
-          <li key={x.name} className={x.state} aria-current={x.state === "now" ? "date" : undefined}>
-            <div className="d">
-              {x.state === "now" && <span className="tag">Vandaag</span>}
-              <strong>{x.name}</strong>
-              <small>
-                {dm(x.date)}
-                {x.state === "past" && <span className="vh">, voorbij</span>}
-              </small>
-            </div>
-            <span>{x.f[0]}</span>
-            <span>{x.f[1]}</span>
-            <span className="s">{x.f[2]}</span>
-          </li>
-        ))}
-      </ol>
-      {/* Voorbeeld: moet weg zodra de echte smaken uit het beheerscherm komen. */}
-      <div className="demo">
-        <label htmlFor="dayv">Voorbeeld met verzonnen smaken. Doe alsof het vandaag</label>{" "}
-        <select id="dayv" value={(day.getDay() + 6) % 7} onChange={(e) => setDay(at(+e.target.value))}>
-          {DAYS.map((n, i) => seasonOf(at(i)) === "zomer" && <option key={n} value={i}>{n.toLowerCase()}</option>)}
-        </select>{" "}
-        is.
+      <div data-in="zomer">
+        <div className="intro">
+          <h1>Smaken van de week</h1>
+          <p className="lead">
+            {w.length > 0 && `Van ${dm(w[0].date)} tot en met ${dm(w[w.length - 1].date)}. `}Elke dag twee andere roomijssmaken en een sorbet, naast onze vaste smaken.
+          </p>
+        </div>
+        <ol className="week">
+          {w.map((x) => (
+            <li key={x.name} className={x.state} aria-current={x.state === "now" ? "date" : undefined}>
+              <div className="d">
+                {x.state === "now" && <span className="tag">Vandaag</span>}
+                <strong>{x.name}</strong>
+                <small>
+                  {dm(x.date)}
+                  {x.state === "past" && <span className="vh">, voorbij</span>}
+                </small>
+              </div>
+              <span>{x.f[0]}</span>
+              <span>{x.f[1]}</span>
+              {x.f[2] ? <span className="s">{x.f[2]}</span> : <span />}
+            </li>
+          ))}
+        </ol>
       </div>
     </>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/data";
+import { getSettings } from "@/lib/store";
 import { ContactForm } from "@/components/ContactForm";
 
 export const metadata: Metadata = {
@@ -7,7 +8,10 @@ export const metadata: Metadata = {
   description: "Openingsuren, adres en telefoon van St. Catherine in Nieuwpoort. Stel je vraag over allergieën, een feest, een grote bestelling of een studentenjob.",
 };
 
-export default function Page() {
+const en = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} en ${l[l.length - 1]}` : l[0] || "").toLowerCase();
+
+export default async function Page() {
+  const s = await getSettings();
   return (
     <div className="page wrap">
       <div className="intro">
@@ -66,13 +70,15 @@ export default function Page() {
             <summary>Welke taart neem ik voor twaalf personen?</summary>
             <p>Twee taarten voor 6 personen, of drie voor 4 personen. Dan heb je meteen meer smaken op tafel.</p>
           </details>
-          <details>
-            <summary>Hebben jullie ijs zonder lactose?</summary>
-            <p>Ja, onze sorbets: limoncello, framboos, donkere chocolade en mango.</p>
-          </details>
+          {s.sorbet.length > 0 && (
+            <details>
+              <summary>Hebben jullie ijs zonder lactose?</summary>
+              <p>Ja, onze sorbets: {en(s.sorbet)}.</p>
+            </details>
+          )}
           <details>
             <summary>Kan ik ijs meenemen naar huis?</summary>
-            <p>Dat kan. Een halve liter kost € 9, een liter € 16.</p>
+            <p>Dat kan, per halve liter of per liter. De prijzen vind je op de pagina IJs en prijzen.</p>
           </details>
         </div>
       </section>

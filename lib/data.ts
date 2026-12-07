@@ -1,4 +1,5 @@
-/* Alle inhoud die later uit het beheerscherm komt, en de vaste gegevens van de zaak. */
+/* Vaste gegevens van de zaak en van de video's. Prijzen, smaken en de versie van de site
+   komen uit het beheerscherm: zie lib/settings.ts. */
 
 export const SITE = {
   naam: "St. Catherine",
@@ -12,35 +13,8 @@ export const SITE = {
   route: "https://www.google.com/maps/search/?api=1&query=St-Catherine+Albert+I+laan+185+Nieuwpoort",
 };
 
-/* Verzonnen voorbeeldsmaken: per dag twee keer roomijs en één sorbet. */
-export const WEEK: [string, string, string][] = [
-  ["Cuberdon", "Oreo", "Tropical"],
-  ["Stracciatella", "Hazelnoot", "Citroen"],
-  ["Cookie dough", "Rijstpap", "Passievrucht"],
-  ["Tiramisu", "Kokos", "Groene appel"],
-  ["Malaga", "Amarena", "Bloedappelsien"],
-  ["Advocaat", "Cheesecake", "Peer"],
-  ["Munt-chocolade", "Nougat", "Watermeloen"],
-];
-
-export type Kind = "" | "fruit" | "choc" | "kar";
-export const CAKES: { id: string; naam: string; kind: Kind }[] = [
-  { id: "vanille", naam: "Vanille", kind: "" },
-  { id: "domino", naam: "Domino", kind: "choc" },
-  { id: "chocolade", naam: "Vanille-chocolade", kind: "choc" },
-  { id: "mokka", naam: "Vanille-mokka", kind: "kar" },
-  { id: "praline", naam: "Vanille-praliné", kind: "kar" },
-  { id: "speculoos", naam: "Vanille-speculoos", kind: "kar" },
-  { id: "caramel", naam: "Vanille-salted caramel", kind: "kar" },
-  { id: "aardbei", naam: "Vanille-aardbei", kind: "fruit" },
-  { id: "bosvruchten", naam: "Vanille-yoghurt-bosvruchten", kind: "fruit" },
-];
-/* Volgorde in de strook op de homepagina. */
+/* Volgorde van de taarten in de strook op de homepagina. */
 export const STRIP = ["speculoos", "mokka", "bosvruchten", "domino", "caramel", "aardbei", "chocolade", "praline", "vanille"];
-/* Aantal personen en prijs in euro. */
-export const SIZES: Record<number, number> = { 4: 29, 6: 42, 8: 56 };
-export const PERSONS = [4, 6, 8];
-export const cakeName = (id: string) => CAKES.find((c) => c.id === id)?.naam ?? id;
 
 export type Vid = { id: string; titel: string; tekst: string; duur: string };
 export const VIDS: Vid[] = [
@@ -61,10 +35,9 @@ export const teaser = (id: string) => `/media/t-${id}.mp4`;
 const VIDEO_BASE = (process.env.NEXT_PUBLIC_VIDEO_BASE || "/media").replace(/\/$/, "");
 export const fullVideo = (id: string) => `${VIDEO_BASE}/${id === "gregory" ? "gregory" : `v-${id}`}.mp4`;
 
-/* ---------- datum en seizoen ---------- */
-export const DAYS = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"];
+/* ---------- datum ---------- */
+import { DAYS } from "./settings";
 export const MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
-export type Season = "zomer" | "kerst" | "jaar";
 
 /* Altijd de datum in België, ook als de bezoeker in een andere tijdzone zit. */
 export function belgianToday(now = new Date()) {
@@ -75,21 +48,14 @@ export function belgianToday(now = new Date()) {
   );
   return new Date(p.year, p.month - 1, p.day);
 }
-/* Zomer: 1 juli tot en met 31 augustus. Kerst: vanaf 15 november. */
-export function seasonOf(d: Date): Season {
-  const k = (d.getMonth() + 1) * 100 + d.getDate();
-  return k >= 701 && k <= 831 ? "zomer" : k >= 1115 ? "kerst" : "jaar";
-}
-/* Alleen dagen van 1 juli tot en met 31 augustus, met de stand tegenover vandaag. */
-export function weekOf(today: Date) {
+/* De week van maandag tot zondag rond vandaag, zonder de dagen die de zaak leeg liet. */
+export function weekOf(today: Date, week: [string, string, string][]) {
   const i = (today.getDay() + 6) % 7;
   return DAYS.map((name, k) => ({
     name,
     date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - i + k),
     state: (k < i ? "past" : k === i ? "now" : "next") as "past" | "now" | "next",
-    f: WEEK[k],
-  })).filter((d) => seasonOf(d.date) === "zomer");
+    f: week[k],
+  })).filter((d) => d.f.some(Boolean));
 }
 export const dm = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-/* Buiten de zomer toont het voorbeeld dinsdag 6 juli 2027. */
-export const DEMO_DAY = new Date(2027, 6, 6);

@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PERSONS, SIZES, cakeName, fullVideo, poster, vid } from "@/lib/data";
+import { fullVideo, poster, vid } from "@/lib/data";
+import { PERSONS, cakeName, euro } from "@/lib/settings";
 import { PICS } from "@/lib/generated/tetris";
 import { Icon } from "./Icon";
-import { cartCount, cartTotal, split, useSite } from "./Providers";
+import { cartCount, split, useSite } from "./Providers";
 
 function Modal({ open, onClose, children, ...rest }: { open: boolean; onClose: () => void } & React.DialogHTMLAttributes<HTMLDialogElement>) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -41,12 +42,12 @@ function Clip({ play, src, ...rest }: { play: boolean; src: string } & React.Vid
 
 /* De regels van het mandje, in het zijvenster en op de bestelpagina. */
 export function CartLines() {
-  const { cart, change } = useSite();
+  const { cart, change, settings } = useSite();
   return (
     <div className="lines">
       {Object.entries(cart).map(([k, q]) => {
         const [id, p] = split(k),
-          n = cakeName(id);
+          n = cakeName(settings, id);
         return (
           <div className="ln" key={k}>
             <img src={`/media/h-${id}.jpg`} alt="" />
@@ -54,7 +55,7 @@ export function CartLines() {
               <strong>{n}</strong>
               <small>{p} personen</small>
             </span>
-            <span className="e">€ {q * SIZES[+p]}</span>
+            <span className="e">{euro(q * settings.taartPrijzen[+p])}</span>
             <span className="qty">
               <button type="button" aria-label={`${n}, één minder`} onClick={() => change(k, -1)}>
                 <Icon name="min" />
@@ -72,7 +73,8 @@ export function CartLines() {
 }
 
 function Pick() {
-  const { cake, openCake, add, openMand, calm } = useSite();
+  const { cake, openCake, add, openMand, calm, settings } = useSite();
+  const prijs = settings.taartPrijzen;
   const [size, setSize] = useState(6);
   const [qty, setQty] = useState(1);
   useEffect(() => {
@@ -92,10 +94,10 @@ function Pick() {
               e.preventDefault();
               openCake(null);
               add(id, size, qty);
-              openMand(`${cakeName(id)} voor ${size} personen zit in je mandje.`);
+              openMand(`${cakeName(settings, id)} voor ${size} personen zit in je mandje.`);
             }}
           >
-            <h2 id="pk-n">{cakeName(id)}</h2>
+            <h2 id="pk-n">{cakeName(settings, id)}</h2>
             <fieldset>
               <legend>Voor hoeveel personen?</legend>
               <div style={{ display: "grid", gap: 8 }}>
@@ -103,7 +105,7 @@ function Pick() {
                   <label className="opt" key={p}>
                     <input type="radio" name="size" value={p} checked={size === p} onChange={() => setSize(p)} />
                     <span>{p} personen</span>
-                    <span>€ {SIZES[p]}</span>
+                    <span>{euro(prijs[p])}</span>
                   </label>
                 ))}
               </div>
@@ -120,7 +122,7 @@ function Pick() {
                 </button>
               </span>
             </div>
-            <button className="btn">In mandje, € {SIZES[size] * qty}</button>
+            <button className="btn">In mandje, {euro(prijs[size] * qty)}</button>
           </form>
         </div>
       )}
@@ -167,7 +169,7 @@ function Box() {
 }
 
 function Mand() {
-  const { cart, mand, closeAll } = useSite();
+  const { cart, mand, closeAll, total } = useSite();
   const n = cartCount(cart);
   return (
     <Modal id="mand" aria-labelledby="mand-t" open={mand.open} onClose={closeAll}>
@@ -182,7 +184,7 @@ function Mand() {
       <div className="foot" hidden={!n}>
         <div className="total">
           <span>Totaal</span>
-          <span className="tot">€ {cartTotal(cart)}</span>
+          <span className="tot">{euro(total)}</span>
         </div>
         <Link className="btn" href="/bestelling" onClick={closeAll}>
           Bestellen

@@ -52,14 +52,7 @@ export default function Home() {
       <Cine />
       <KerstStrip />
 
-      <section className="sec wrap" data-in="zomer">
-        <TodayFlavours />
-        <div className="more">
-          <Link className="btn soft" href="/smaken-van-de-week">
-            De hele week
-          </Link>
-        </div>
-      </section>
+      <TodayFlavours />
 
       <section className="wave">
         <div className="wrap">

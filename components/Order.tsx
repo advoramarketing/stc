@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { SIZES, belgianToday, cakeName } from "@/lib/data";
+import { belgianToday } from "@/lib/data";
+import { cakeName, euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
 import { type Mail, MailPreview } from "./MailPreview";
-import { cartCount, cartTotal, split, useSite } from "./Providers";
+import { cartCount, split, useSite } from "./Providers";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export function Order() {
-  const { cart, clear } = useSite();
+  const { cart, clear, settings, total } = useSite();
   const [mail, setMail] = useState<Mail | null>(null);
   const [min, setMin] = useState("");
   const done = useRef<HTMLHeadingElement>(null);
@@ -69,12 +70,12 @@ export function Order() {
             const dag = v("dag").split("-").reverse().join("/");
             const regels = Object.entries(cart).map(([k, q]) => {
               const [id, p] = split(k);
-              return `${q} x ${cakeName(id)}, ${p} personen: € ${q * SIZES[+p]}`;
+              return `${q} x ${cakeName(settings, id)}, ${p} personen: ${euro(q * settings.taartPrijzen[+p])}`;
             });
             setMail({
               van: v("mail"),
               onderwerp: `Kerstbestelling van ${v("naam")}, afhalen op ${dag}`,
-              tekst: regels.join("\n") + `\nTotaal: € ${cartTotal(cart)}\n\nNaam: ${v("naam")}\nGsm: ${v("tel")}\nE-mail: ${v("mail")}\nAfhalen op: ${dag}` + (v("opmerking") ? `\nOpmerking: ${v("opmerking")}` : ""),
+              tekst: regels.join("\n") + `\nTotaal: ${euro(total)}\n\nNaam: ${v("naam")}\nGsm: ${v("tel")}\nE-mail: ${v("mail")}\nAfhalen op: ${dag}` + (v("opmerking") ? `\nOpmerking: ${v("opmerking")}` : ""),
             });
             clear();
           }}
@@ -114,7 +115,7 @@ export function Order() {
           <CartLines />
           <div className="total">
             <span>Totaal</span>
-            <span className="tot">€ {cartTotal(cart)}</span>
+            <span className="tot">{euro(total)}</span>
           </div>
           <Link className="lnk" href="/kerstassortiment">
             Nog een taart kiezen

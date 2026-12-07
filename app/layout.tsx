@@ -7,6 +7,7 @@ import { Providers } from "@/components/Providers";
 import { Header, ShopBar, Footer } from "@/components/Chrome";
 import { Dialogs } from "@/components/Dialogs";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { getSettings } from "@/lib/store";
 
 const fredoka = Fredoka({ subsets: ["latin"], weight: ["400", "500"], variable: "--f-fredoka", display: "swap" });
 const nunito = Nunito({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--f-nunito", display: "swap" });
@@ -19,14 +20,15 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-/* Zet het seizoen en de winkelkleuren op <body> voor de eerste tekenbeurt, zodat er niets verspringt.
-   Datum altijd in Belgische tijd. De keuze uit de voorbeeldschakelaar onderaan blijft tijdens het bezoek bewaard. */
-const boot = `(function(){var b=document.body,s;try{s=sessionStorage.getItem('stc-seizoen')}catch(e){}if(!s){s='jaar';try{var p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){p[x.type]=+x.value});var k=p.month*100+p.day;s=k>=701&&k<=831?'zomer':k>=1115?'kerst':'jaar'}catch(e){}}b.dataset.season=s;var l=location.pathname.replace(/\\/$/,'');if(l==='/kerstassortiment'||l==='/bestelling')b.classList.add('shop')})()`;
+/* Zet de winkelkleuren op <body> voor de eerste tekenbeurt, zodat er niets verspringt. */
+const boot = `(function(){var l=location.pathname.replace(/\\/$/,'');if(l==='/kerstassortiment'||l==='/bestelling')document.body.classList.add('shop');if(l.indexOf('/admin')===0)document.body.classList.add('beheer')})()`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSettings();
   return (
     <html lang="nl-BE" className={`${fredoka.variable} ${nunito.variable}`}>
-      <body suppressHydrationWarning>
+      {/* winter toont alles met data-in="kerst", zomer alles met data-in="zomer" */}
+      <body data-season={settings.versie === "winter" ? "kerst" : "zomer"} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
           <defs dangerouslySetInnerHTML={{ __html: CLIP_DEFS }} />
@@ -34,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#main">
           Naar de inhoud
         </a>
-        <Providers>
+        <Providers settings={settings}>
           <Header />
           <ShopBar />
           <main id="main" tabIndex={-1} style={{ outline: "none" }}>

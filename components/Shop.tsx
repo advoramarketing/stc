@@ -1,18 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CAKES, type Kind, PERSONS, SIZES } from "@/lib/data";
+import { type Kind, PERSONS, euro } from "@/lib/settings";
 import { VidButton, useSite } from "./Providers";
 
 const FILTERS: [Kind, string][] = [
-  ["", "Alle negen"],
+  ["", "Alle taarten"],
   ["fruit", "Met fruit"],
   ["choc", "Met chocolade"],
   ["kar", "Karamel, koffie en noten"],
 ];
 
 export function Shop() {
-  const { add, openCake, openMand, calm } = useSite();
+  const { add, openCake, openMand, calm, settings } = useSite();
+  const taarten = settings.taarten.filter((t) => t.actief);
   const [filter, setFilter] = useState<Kind>("");
   const [sizes, setSizes] = useState<Record<string, number>>({});
   const hero = useRef<HTMLVideoElement>(null);
@@ -27,11 +28,11 @@ export function Shop() {
           <div className="wrap">
             <div>
               <h1>Kersttaarten</h1>
-              <p>Negen ijstaarten, met de hand afgewerkt. Kies online, haal af in Nieuwpoort.</p>
+              <p>IJstaarten, met de hand afgewerkt. Kies online, haal af in Nieuwpoort.</p>
             </div>
             <video ref={hero} src="/media/hero-kerst.mp4" poster="/media/hero-kerst.jpg" muted loop playsInline aria-hidden="true" />
             <div className="fil" role="group" aria-label="Filter op smaak">
-              {FILTERS.map(([k, label]) => (
+              {FILTERS.filter(([k]) => !k || taarten.some((t) => t.kind === k)).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
                   {label}
                 </button>
@@ -41,7 +42,7 @@ export function Shop() {
         </section>
         <section className="wrap shopg">
           <ul className="cakes">
-            {CAKES.map(({ id, naam, kind }) => {
+            {taarten.map(({ id, naam, kind }) => {
               const size = sizes[id] ?? 6;
               return (
                 <li key={id} hidden={!!filter && kind !== filter}>
@@ -71,7 +72,7 @@ export function Shop() {
                     </fieldset>
                     <button className="btn" aria-label={`${naam} in mandje`}>
                       <span>In mandje</span>
-                      <span className="e">€ {SIZES[size]}</span>
+                      <span className="e">{euro(settings.taartPrijzen[size])}</span>
                     </button>
                   </form>
                 </li>
