@@ -1,6 +1,6 @@
 "use server";
 import { randomInt } from "node:crypto";
-import { MONTHS, SITE, belgianToday } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, belgianToday, geenAfhaling } from "@/lib/data";
 import { SHOP_TO, layout, p, sendMail, tabel } from "@/lib/mail";
 import { DAYS, PERSONS, euro } from "@/lib/settings";
 import { getSettings } from "@/lib/store";
@@ -33,6 +33,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   if (!d || d.getMonth() !== +m![2] - 1) return { ok: false, fout: "Kies een afhaaldag." };
   const vandaag = belgianToday();
   if (+d < +vandaag) return { ok: false, fout: "De afhaaldag ligt in het verleden." };
+  if (geenAfhaling(m![0])) return { ok: false, fout: GEEN_AFHALING };
   if (+d > +vandaag + 120 * 864e5) return { ok: false, fout: "Kies een afhaaldag binnen de komende maanden." };
   const dag = `${DAYS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
@@ -59,7 +60,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
     ["Naam", naam],
     ["Telefoon", tel],
     ["E-mail", mail],
-    ["Afhalen op", dag],
+    ["Afhalen op", `${dag}, ${AFHAAL_UREN}`],
   ];
 
   /* 1. De zaak. Lukt dit niet, dan is er geen bestelling en blijft het mandje staan. */
@@ -73,7 +74,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   if (!zaak.ok) return { ok: false, fout: `Je bestelling kon niet verstuurd worden. Probeer het opnieuw of bel ons op ${SITE.tel}.` };
 
   /* 2. De klant. Lukt dit niet, dan is de bestelling er wel: we zeggen dat erbij. */
-  const intro = `Dag ${naam},\n\nBedankt voor je bestelling. We hebben ze goed ontvangen en maken alles klaar tegen ${dag}.`;
+  const intro = `Dag ${naam},\n\nBedankt voor je bestelling. We hebben ze goed ontvangen en maken alles klaar tegen ${dag}.\n\nAfhalen kan die dag ${AFHAAL_UREN}.`;
   const slot = `Afhalen doe je in onze zaak: ${SITE.straat}, ${SITE.gemeente}.\n\nWil je iets wijzigen? Antwoord op deze mail of bel ons op ${SITE.tel}. Vermeld je bestelnummer ${nummer}.`;
   const kopie = await sendMail({
     to: mail,

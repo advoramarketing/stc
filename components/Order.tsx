@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { type OrderResult, placeOrder } from "@/app/bestelling/actions";
-import { SITE, belgianToday } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, SITE, belgianToday, geenAfhaling } from "@/lib/data";
 import { euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
 import { cartCount, useSite } from "./Providers";
@@ -48,7 +48,9 @@ export function Order() {
             <dt>Bestelnummer</dt>
             <dd>{klaar.nummer}</dd>
             <dt>Afhalen op</dt>
-            <dd>{klaar.dag}</dd>
+            <dd>
+              {klaar.dag}, {AFHAAL_UREN}
+            </dd>
             <dt>Waar</dt>
             <dd>
               {SITE.straat}, {SITE.gemeente}
@@ -77,7 +79,7 @@ export function Order() {
     <div>
       <div className="intro">
         <h1>Je gegevens</h1>
-        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Je krijgt een bevestiging per mail.</p>
+        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Afhalen kan {AFHAAL_UREN}, niet op 25 december en 1 januari. Je krijgt een bevestiging per mail.</p>
       </div>
       <div className="cols">
         <form
@@ -117,7 +119,7 @@ export function Order() {
             </div>
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
-              <input id="o-date" name="dag" type="date" min={min} required />
+              <input id="o-date" name="dag" type="date" min={min} required onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : "")} />
             </div>
           </div>
           <div className="field">
