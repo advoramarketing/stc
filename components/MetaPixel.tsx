@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { bewaarKeuze, leesKeuze, magMeten, meet, paginaWeergave, startPixel, stopPixel } from "@/lib/pixel";
 
@@ -43,7 +44,7 @@ export function MetaPixel() {
       <div>
         <p>
           Mogen we meten hoe je onze site gebruikt? Dan tonen we onze berichten op Facebook en Instagram vooral aan wie ze interesseren. Dat gebeurt met de Meta Pixel.
-          Kies je nee, dan werkt de site gewoon.
+          Kies je nee, dan werkt de site gewoon. <Link href="/privacy">Meer uitleg</Link>
         </p>
         <div className="k">
           <button
@@ -73,7 +74,7 @@ export function MetaPixel() {
 }
 
 /* Voor de link "Cookies" onderaan: toont de vraag opnieuw. */
-export function CookiesLink() {
+export function CookiesLink({ label = "Cookies" }: { label?: string }) {
   return (
     <button
       type="button"
@@ -83,7 +84,7 @@ export function CookiesLink() {
         dispatchEvent(new Event("stc-meta-keuze"));
       }}
     >
-      Cookies
+      {label}
     </button>
   );
 }

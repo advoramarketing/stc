@@ -75,3 +75,5 @@ body.beheer{background:#f6f1ea}
 .stc-tst button{flex:1 1 160px;min-height:48px;padding:12px 18px;border-radius:99px;cursor:pointer;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-weight:700}
 .stc-tst button:hover{background:var(--sky)}
 .linkbtn{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.stc-tst p a{color:inherit;text-decoration:underline}
+.privacy{display:grid;gap:clamp(26px,3vw,38px);max-width:44em}.privacy section{display:grid;gap:10px}.privacy h2{font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.2}.privacy p,.privacy li{line-height:1.6}.privacy ul{margin:0;padding-left:1.2em;list-style:disc;display:grid;gap:6px}.privacy a{color:inherit;text-decoration:underline}

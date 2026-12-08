@@ -114,7 +114,7 @@ export function Footer() {
           <li>{SITE.tel}</li>
           <li>{SITE.mail}</li>
           <li>
-            <CookiesLink />
+            <Link href="/privacy">Privacy</Link> · <CookiesLink />
           </li>
           <li>
             <a href={SITE.facebook} target="_blank" rel="noopener">
