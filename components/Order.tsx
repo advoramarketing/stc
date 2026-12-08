@@ -1,45 +1,64 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { belgianToday } from "@/lib/data";
-import { cakeName, euro } from "@/lib/settings";
+import { type OrderResult, placeOrder } from "@/app/bestelling/actions";
+import { SITE, belgianToday } from "@/lib/data";
+import { euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
-import { type Mail, MailPreview } from "./MailPreview";
-import { cartCount, split, useSite } from "./Providers";
+import { cartCount, useSite } from "./Providers";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+type Klaar = Extract<OrderResult, { ok: true }> & { mail: string };
 
 export function Order() {
-  const { cart, clear, settings, total } = useSite();
-  const [mail, setMail] = useState<Mail | null>(null);
+  const { cart, clear, total } = useSite();
+  const [klaar, setKlaar] = useState<Klaar | null>(null);
+  const [fout, setFout] = useState("");
+  const [bezig, go] = useTransition();
   const [min, setMin] = useState("");
   const done = useRef<HTMLHeadingElement>(null);
   const n = cartCount(cart);
   useEffect(() => setMin(iso(belgianToday())), []);
   /* Wie opnieuw een taart kiest, begint aan een nieuwe bestelling. */
   useEffect(() => {
-    if (n) setMail(null);
+    if (n) setKlaar(null);
   }, [n]);
   useEffect(() => {
-    if (mail) {
+    if (klaar) {
       scrollTo(0, 0);
       done.current?.focus({ preventScroll: true });
     }
-  }, [mail]);
+  }, [klaar]);
 
-  if (mail)
+  if (klaar)
     return (
       <div>
         <div className="mid">
           <h1 ref={done} tabIndex={-1} style={{ outline: "none" }}>
-            Je bestelling is klaar
+            Bedankt, je bestelling is binnen
           </h1>
-          <p className="lead">Dit is een voorbeeld, er is niets verstuurd. Op de echte site krijgt de zaak deze mail, en de klant een kopie.</p>
+          <p className="lead">
+            {klaar.kopie
+              ? `We hebben een bevestiging gestuurd naar ${klaar.mail}. Niets ontvangen? Kijk ook even bij ongewenste mail.`
+              : `We hebben je bestelling goed ontvangen, maar de bevestiging naar ${klaar.mail} kon niet verstuurd worden. Noteer je bestelnummer.`}
+          </p>
         </div>
-        <MailPreview mail={mail} />
+        <div className="mail">
+          <dl>
+            <dt>Bestelnummer</dt>
+            <dd>{klaar.nummer}</dd>
+            <dt>Afhalen op</dt>
+            <dd>{klaar.dag}</dd>
+            <dt>Waar</dt>
+            <dd>
+              {SITE.straat}, {SITE.gemeente}
+            </dd>
+          </dl>
+          <p>{[...klaar.regels.map(([a, b]) => `${a}: ${b}`), `Totaal: ${klaar.totaal}`].join("\n")}</p>
+        </div>
         <div className="more">
-          <Link className="btn" href="/kerstassortiment">
-            Terug naar de taarten
+          <Link className="btn" href="/">
+            Naar de website
           </Link>
         </div>
       </div>
@@ -58,7 +77,7 @@ export function Order() {
     <div>
       <div className="intro">
         <h1>Je gegevens</h1>
-        <p className="lead">Vul in wie de taarten afhaalt, en wanneer.</p>
+        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Je krijgt een bevestiging per mail.</p>
       </div>
       <div className="cols">
         <form
@@ -66,34 +85,35 @@ export function Order() {
           onSubmit={(e) => {
             e.preventDefault();
             const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-            const v = (k: string) => (f[k] || "").trim();
-            const dag = v("dag").split("-").reverse().join("/");
-            const regels = Object.entries(cart).map(([k, q]) => {
-              const [id, p] = split(k);
-              return `${q} x ${cakeName(settings, id)}, ${p} personen: ${euro(q * settings.taartPrijzen[+p])}`;
+            setFout("");
+            go(async () => {
+              let r: OrderResult;
+              try {
+                r = await placeOrder({ naam: f.naam, tel: f.tel, mail: f.mail, dag: f.dag, opmerking: f.opmerking, website: f.website, cart });
+              } catch {
+                r = { ok: false, fout: `Er ging iets mis met de verbinding. Probeer het opnieuw of bel ons op ${SITE.tel}.` };
+              }
+              if (r.ok) {
+                setKlaar({ ...r, mail: f.mail.trim() });
+                clear();
+              } else setFout(r.fout);
             });
-            setMail({
-              van: v("mail"),
-              onderwerp: `Kerstbestelling van ${v("naam")}, afhalen op ${dag}`,
-              tekst: regels.join("\n") + `\nTotaal: ${euro(total)}\n\nNaam: ${v("naam")}\nGsm: ${v("tel")}\nE-mail: ${v("mail")}\nAfhalen op: ${dag}` + (v("opmerking") ? `\nOpmerking: ${v("opmerking")}` : ""),
-            });
-            clear();
           }}
         >
           <div className="duo">
             <div className="field">
               <label htmlFor="o-name">Naam</label>
-              <input id="o-name" name="naam" autoComplete="name" required />
+              <input id="o-name" name="naam" autoComplete="name" maxLength={80} required />
             </div>
             <div className="field">
               <label htmlFor="o-tel">Telefoon</label>
-              <input id="o-tel" name="tel" type="tel" autoComplete="tel" required />
+              <input id="o-tel" name="tel" type="tel" autoComplete="tel" maxLength={30} required />
             </div>
           </div>
           <div className="duo">
             <div className="field">
               <label htmlFor="o-mail">E-mail</label>
-              <input id="o-mail" name="mail" type="email" autoComplete="email" required />
+              <input id="o-mail" name="mail" type="email" autoComplete="email" maxLength={120} required />
             </div>
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
@@ -104,10 +124,22 @@ export function Order() {
             <label htmlFor="o-note">
               Opmerking <span>(niet verplicht)</span>
             </label>
-            <textarea id="o-note" name="opmerking" style={{ minHeight: 90 }} />
+            <textarea id="o-note" name="opmerking" maxLength={600} style={{ minHeight: 90 }} />
           </div>
+          {/* Valstrik voor robots: mensen zien dit veld niet. */}
+          <div className="vh" aria-hidden="true">
+            <label htmlFor="o-web">Laat dit veld leeg</label>
+            <input id="o-web" name="website" tabIndex={-1} autoComplete="off" />
+          </div>
+          {fout && (
+            <p className="msg" role="alert">
+              {fout}
+            </p>
+          )}
           <div className="row">
-            <button className="btn">Bestelling plaatsen</button>
+            <button className="btn" disabled={bezig}>
+              {bezig ? "Bezig met versturen" : "Bestelling plaatsen"}
+            </button>
           </div>
         </form>
         <div className="panel">

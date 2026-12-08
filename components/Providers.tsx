@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Settings } from "@/lib/settings";
 
@@ -43,7 +43,7 @@ export function Providers({ settings, children }: { settings: Settings; children
   const [pic, setPic] = useState<string | null>(null);
   const [cake, setCake] = useState<Ctx["cake"]>(null);
   const [mand, setMand] = useState({ open: false, added: "" });
-  const loaded = useRef(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setCalm(matchMedia("(prefers-reduced-motion:reduce)").matches);
@@ -57,15 +57,15 @@ export function Providers({ settings, children }: { settings: Settings; children
       }
       setCart(ok);
     } catch {}
-    loaded.current = true;
+    setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!loaded) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(cart));
     } catch {}
-  }, [cart]);
+  }, [cart, loaded]);
 
   const closeAll = useCallback(() => {
     setPic(null);
