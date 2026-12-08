@@ -42,6 +42,8 @@ export function weekOf(today: Date, week: [string, string, string][]) {
 export const dm = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 
 /* Afhalen van bestellingen. */
+/** Kiesbare afhaaluren: elk half uur van 9:00 tot 17:00. */
+export const UREN = Array.from({ length: 17 }, (_, i) => `${9 + (i >> 1)}:${i % 2 ? "30" : "00"}`);
 export const AFHAAL_UREN = "tussen 9:00 en 17:00";
 /** Dagen waarop niet afgehaald kan worden: 25 december en 1 januari. Verwacht "jjjj-mm-dd". */
 export const geenAfhaling = (iso: string) => /-(12-25|01-01)$/.test(iso);

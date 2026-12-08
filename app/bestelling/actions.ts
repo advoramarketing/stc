@@ -1,12 +1,12 @@
 "use server";
 import { randomInt } from "node:crypto";
-import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, belgianToday, geenAfhaling } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, UREN, belgianToday, geenAfhaling } from "@/lib/data";
 import { SHOP_TO, layout, p, sendMail, tabel } from "@/lib/mail";
 import { DAYS, PERSONS, euro } from "@/lib/settings";
 import { getSettings } from "@/lib/store";
 
-export type OrderInput = { naam: string; tel: string; mail: string; dag: string; opmerking: string; cart: Record<string, number>; website?: string };
-export type OrderResult = { ok: true; nummer: string; dag: string; regels: [string, string][]; totaal: string; kopie: boolean } | { ok: false; fout: string };
+export type OrderInput = { naam: string; tel: string; mail: string; dag: string; uur?: string; opmerking: string; cart: Record<string, number>; website?: string };
+export type OrderResult = { ok: true; nummer: string; dag: string; uur: string; regels: [string, string][]; totaal: string; kopie: boolean } | { ok: false; fout: string };
 
 const kort = (v: unknown, max: number) => (typeof v === "string" ? v : "").replace(/[\r\n\t]+/g, " ").trim().slice(0, max);
 const MAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
@@ -15,7 +15,7 @@ const MAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
    Prijzen en taarten komen altijd uit de instellingen op de server, nooit uit de browser. */
 export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   /* Verborgen veld dat alleen robots invullen: doe alsof het gelukt is. */
-  if (kort(input?.website, 200)) return { ok: true, nummer: "", dag: "", regels: [], totaal: "", kopie: false };
+  if (kort(input?.website, 200)) return { ok: true, nummer: "", dag: "", uur: "", regels: [], totaal: "", kopie: false };
 
   const s = await getSettings();
   if (s.versie !== "winter") return { ok: false, fout: "De kerstwinkel is op dit moment gesloten." };
@@ -36,6 +36,8 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   if (geenAfhaling(m![0])) return { ok: false, fout: GEEN_AFHALING };
   if (+d > +vandaag + 120 * 864e5) return { ok: false, fout: "Kies een afhaaldag binnen de komende maanden." };
   const dag = `${DAYS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const uur = UREN.includes(kort(input?.uur, 5)) ? kort(input?.uur, 5) : "";
+  const wanneer = uur ? `${dag}, rond ${uur}` : `${dag}, ${AFHAAL_UREN} (geen uur opgegeven)`;
 
   const regels: [string, string][] = [];
   let totaal = 0,
@@ -60,21 +62,21 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
     ["Naam", naam],
     ["Telefoon", tel],
     ["E-mail", mail],
-    ["Afhalen op", `${dag}, ${AFHAAL_UREN}`],
+    ["Afhalen op", wanneer],
   ];
 
   /* 1. De zaak. Lukt dit niet, dan is er geen bestelling en blijft het mandje staan. */
   const zaak = await sendMail({
     to: SHOP_TO,
     replyTo: mail,
-    subject: `Kerstbestelling ${nummer}: ${naam}, afhalen op ${dag}`,
+    subject: `Kerstbestelling ${nummer}: ${naam}, afhalen op ${dag}${uur ? ` om ${uur}` : ""}`,
     text: `Nieuwe bestelling ${nummer}\n\n${lijst}\n\n${klant.map(([a, b]) => `${a}: ${b}`).join("\n")}${opmerking ? `\n\nOpmerking:\n${opmerking}` : ""}\n\nAntwoord op deze mail om de klant te bereiken.`,
     html: layout(`Nieuwe bestelling ${nummer}`, tabel(metTotaal, true) + tabel(klant) + (opmerking ? p(`Opmerking:\n${opmerking}`) : "") + p("Antwoord op deze mail om de klant te bereiken.")),
   });
   if (!zaak.ok) return { ok: false, fout: `Je bestelling kon niet verstuurd worden. Probeer het opnieuw of bel ons op ${SITE.tel}.` };
 
   /* 2. De klant. Lukt dit niet, dan is de bestelling er wel: we zeggen dat erbij. */
-  const intro = `Dag ${naam},\n\nBedankt voor je bestelling. We hebben ze goed ontvangen en maken alles klaar tegen ${dag}.\n\nAfhalen kan die dag ${AFHAAL_UREN}.`;
+  const intro = `Dag ${naam},\n\nBedankt voor je bestelling. We hebben ze goed ontvangen en maken alles klaar tegen ${dag}.\n\n${uur ? `We verwachten je rond ${uur}. Lukt dat niet, dan kun je die dag ${AFHAAL_UREN} langskomen.` : `Afhalen kan die dag ${AFHAAL_UREN}.`}`;
   const slot = `Afhalen doe je in onze zaak: ${SITE.straat}, ${SITE.gemeente}.\n\nWil je iets wijzigen? Antwoord op deze mail of bel ons op ${SITE.tel}. Vermeld je bestelnummer ${nummer}.`;
   const kopie = await sendMail({
     to: mail,
@@ -84,5 +86,5 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
     html: layout("Je bestelling is binnen", p(intro) + tabel(metTotaal, true) + (opmerking ? p(`Je opmerking:\n${opmerking}`) : "") + p(slot) + p("Tot dan,\nSt. Catherine")),
   });
 
-  return { ok: true, nummer, dag, regels, totaal: euro(totaal), kopie: kopie.ok };
+  return { ok: true, nummer, dag, uur, regels, totaal: euro(totaal), kopie: kopie.ok };
 }

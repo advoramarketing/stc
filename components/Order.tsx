@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { type OrderResult, placeOrder } from "@/app/bestelling/actions";
-import { AFHAAL_UREN, GEEN_AFHALING, SITE, belgianToday, geenAfhaling } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, SITE, UREN, belgianToday, geenAfhaling } from "@/lib/data";
 import { euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
 import { cartCount, useSite } from "./Providers";
@@ -49,7 +49,7 @@ export function Order() {
             <dd>{klaar.nummer}</dd>
             <dt>Afhalen op</dt>
             <dd>
-              {klaar.dag}, {AFHAAL_UREN}
+              {klaar.dag}, {klaar.uur ? `rond ${klaar.uur}` : AFHAAL_UREN}
             </dd>
             <dt>Waar</dt>
             <dd>
@@ -91,7 +91,7 @@ export function Order() {
             go(async () => {
               let r: OrderResult;
               try {
-                r = await placeOrder({ naam: f.naam, tel: f.tel, mail: f.mail, dag: f.dag, opmerking: f.opmerking, website: f.website, cart });
+                r = await placeOrder({ naam: f.naam, tel: f.tel, mail: f.mail, dag: f.dag, uur: f.uur, opmerking: f.opmerking, website: f.website, cart });
               } catch {
                 r = { ok: false, fout: `Er ging iets mis met de verbinding. Probeer het opnieuw of bel ons op ${SITE.tel}.` };
               }
@@ -112,14 +112,25 @@ export function Order() {
               <input id="o-tel" name="tel" type="tel" autoComplete="tel" maxLength={30} required />
             </div>
           </div>
+          <div className="field">
+            <label htmlFor="o-mail">E-mail</label>
+            <input id="o-mail" name="mail" type="email" autoComplete="email" maxLength={120} required />
+          </div>
           <div className="duo">
-            <div className="field">
-              <label htmlFor="o-mail">E-mail</label>
-              <input id="o-mail" name="mail" type="email" autoComplete="email" maxLength={120} required />
-            </div>
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
               <input id="o-date" name="dag" type="date" min={min} required onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : "")} />
+            </div>
+            <div className="field">
+              <label htmlFor="o-uur">
+                Rond welk uur <span>(niet verplicht)</span>
+              </label>
+              <select id="o-uur" name="uur" defaultValue="">
+                <option value="">Weet ik nog niet</option>
+                {UREN.map((u) => (
+                  <option key={u}>{u}</option>
+                ))}
+              </select>
             </div>
           </div>
           <div className="field">
