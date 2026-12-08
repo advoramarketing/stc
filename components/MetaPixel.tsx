@@ -30,7 +30,10 @@ export function MetaPixel() {
   }, [path]);
 
   /* De kerstwinkel zelf bekijken telt als ViewContent, zodat de campagne die stap apart toont. */
+  const laatste = useRef("");
   useEffect(() => {
+    if (laatste.current === path) return;
+    laatste.current = path;
     if (path === "/kerstassortiment") meet("ViewContent", { content_name: "Kerstassortiment", content_category: "Kersttaarten", content_type: "product_group" });
   }, [path]);
 
