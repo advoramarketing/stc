@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { CookiesLink } from "./MetaPixel";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SITE } from "@/lib/data";
@@ -112,6 +113,9 @@ export function Footer() {
           <li>{SITE.gemeente}</li>
           <li>{SITE.tel}</li>
           <li>{SITE.mail}</li>
+          <li>
+            <CookiesLink />
+          </li>
           <li>
             <a href={SITE.facebook} target="_blank" rel="noopener">
               Facebook

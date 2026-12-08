@@ -7,6 +7,7 @@ import { Providers } from "@/components/Providers";
 import { Header, ShopBar, Footer } from "@/components/Chrome";
 import { Dialogs } from "@/components/Dialogs";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { MetaPixel } from "@/components/MetaPixel";
 import { getSettings } from "@/lib/store";
 
 const fredoka = Fredoka({ subsets: ["latin"], weight: ["400", "500"], variable: "--f-fredoka", display: "swap" });
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <Dialogs />
           <ScrollProgress />
+          <MetaPixel />
         </Providers>
       </body>
     </html>

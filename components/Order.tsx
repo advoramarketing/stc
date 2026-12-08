@@ -5,7 +5,8 @@ import { type OrderResult, placeOrder } from "@/app/bestelling/actions";
 import { AFHAAL_UREN, GEEN_AFHALING, SITE, UREN, belgianToday, geenAfhaling } from "@/lib/data";
 import { euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
-import { cartCount, useSite } from "./Providers";
+import { cartCount, split, useSite } from "./Providers";
+import { meet } from "@/lib/pixel";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 type Klaar = Extract<OrderResult, { ok: true }> & { mail: string };
@@ -19,6 +20,14 @@ export function Order() {
   const done = useRef<HTMLHeadingElement>(null);
   const n = cartCount(cart);
   useEffect(() => setMin(iso(belgianToday())), []);
+  /* Naar het bestelformulier met iets in het mandje: één keer InitiateCheckout. */
+  const gemeten = useRef(false);
+  useEffect(() => {
+    if (n && !gemeten.current) {
+      gemeten.current = true;
+      meet("InitiateCheckout", { value: total, currency: "EUR", num_items: n, content_type: "product", content_ids: Object.keys(cart).map((k) => split(k)[0]) });
+    }
+  }, [n, total, cart]);
   /* Wie opnieuw een taart kiest, begint aan een nieuwe bestelling. */
   useEffect(() => {
     if (n) setKlaar(null);
@@ -98,6 +107,13 @@ export function Order() {
                 r = { ok: false, fout: `Er ging iets mis met de verbinding. Probeer het opnieuw of bel ons op ${SITE.tel}.` };
               }
               if (r.ok) {
+                /* Betalen gebeurt bij het afhalen: "Purchase" betekent hier "bestelling geplaatst". */
+                if (r.nummer)
+                  meet(
+                    "Purchase",
+                    { value: total, currency: "EUR", num_items: n, content_type: "product", content_ids: Object.keys(cart).map((k) => split(k)[0]), contents: Object.entries(cart).map(([k, q]) => ({ id: split(k)[0], quantity: q })) },
+                    `bestelling-${r.nummer}`
+                  );
                 setKlaar({ ...r, mail: f.mail.trim() });
                 clear();
               } else setFout(r.fout);

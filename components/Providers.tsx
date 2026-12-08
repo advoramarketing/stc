@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { Settings } from "@/lib/settings";
+import { meet } from "@/lib/pixel";
 
 /* ---------- mandje ---------- */
 /* Sleutel: "taart|personen", waarde: aantal. */
@@ -88,6 +89,8 @@ export function Providers({ settings, children }: { settings: Settings; children
       cart,
       add(id, persons, n) {
         const k = `${id}|${persons}`;
+        const t = settings.taarten.find((x) => x.id === id);
+        meet("AddToCart", { content_ids: [id], content_name: t?.naam || id, content_type: "product", contents: [{ id, quantity: n }], value: n * (settings.taartPrijzen[persons] || 0), currency: "EUR" });
         setCart((c) => ({ ...c, [k]: Math.min(50, (c[k] || 0) + n) }));
         setHop((h) => h + 1);
       },
@@ -106,7 +109,13 @@ export function Providers({ settings, children }: { settings: Settings; children
       pic,
       openPic: setPic,
       cake,
-      openCake: setCake,
+      openCake(c) {
+        if (c) {
+          const t = settings.taarten.find((x) => x.id === c.id);
+          meet("ViewContent", { content_ids: [c.id], content_name: t?.naam || c.id, content_type: "product", content_category: "Kersttaarten", value: settings.taartPrijzen[c.size] || 0, currency: "EUR" });
+        }
+        setCake(c);
+      },
       mand,
       openMand: (added = "") => setMand({ open: true, added }),
       closeAll,

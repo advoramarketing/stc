@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
+import { meet } from "@/lib/pixel";
 import { sendQuestion } from "@/app/contact/actions";
 import { SITE } from "@/lib/data";
 
@@ -24,7 +25,10 @@ export function ContactForm() {
           } catch {
             r = { ok: false };
           }
-          if (r.ok) form.reset();
+          if (r.ok) {
+            meet("Lead", { content_name: f.onderwerp || "Vraag", content_category: "Contactformulier" });
+            form.reset();
+          }
           setStatus(r.ok ? { ok: true, tekst: "Bedankt, je vraag is verstuurd. We antwoorden zo snel mogelijk." } : { ok: false, tekst: r.fout || `Er ging iets mis. Probeer het opnieuw of bel ons op ${SITE.tel}.` });
           requestAnimationFrame(() => msg.current?.scrollIntoView({ block: "nearest" }));
         });
