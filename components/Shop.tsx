@@ -85,6 +85,17 @@ export function Shop() {
             </div>
           </div>
         </section>
+        <section className="wrap sec" aria-labelledby="woord-t">
+          <div className="woord">
+            <video controls playsInline preload="none" poster="/media/gregory-kersttaarten.jpg" aria-label="Video: Gregory vertelt over de kersttaarten">
+              <source src="/media/gregory-kersttaarten.mp4" type="video/mp4" />
+            </video>
+            <div className="t">
+              <h2 id="woord-t">Gregory aan het woord</h2>
+              <p>Gregory is de derde generatie van St. Catherine. In één minuut vertelt hij hoe de kersttaarten gemaakt worden.</p>
+            </div>
+          </div>
+        </section>
       </div>
       <div className="page wrap" data-in="zomer jaar">
         <div className="mid">

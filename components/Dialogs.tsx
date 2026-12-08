@@ -71,7 +71,7 @@ function Pick() {
     <Modal id="pick" aria-labelledby="pk-n" open={!!cake} onClose={() => openCake(null)}>
       {id && (
         <div className="g">
-          <img className="pk-foto" src={`/media/g-${id}.jpg`} alt={`IJstaart ${cakeName(settings, id)} van dichtbij`} />
+          <img className="pk-foto" src={`/media/h-${id}.jpg`} alt={`IJstaart ${cakeName(settings, id)}`} />
           <form
             onSubmit={(e) => {
               e.preventDefault();
