@@ -121,6 +121,11 @@ export function Footer() {
               Facebook
             </a>
           </li>
+          <li>
+            <a href={SITE.instagram} target="_blank" rel="noopener">
+              Instagram
+            </a>
+          </li>
         </ul>
         <div className="end">
           <span>

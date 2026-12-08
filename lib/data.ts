@@ -10,6 +10,7 @@ export const SITE = {
   mail: "info@st-catherine.be",
   btw: "BE 0477.170.219",
   facebook: "https://www.facebook.com/stcnieuwpoort/",
+  instagram: "https://www.instagram.com/st.catherine_nieuwpoort/",
   route: "https://www.google.com/maps/search/?api=1&query=St-Catherine+Albert+I+laan+185+Nieuwpoort",
 };
 
