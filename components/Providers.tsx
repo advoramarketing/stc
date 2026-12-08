@@ -20,8 +20,6 @@ type Ctx = {
   change: (key: string, delta: number) => void;
   clear: () => void;
   hop: number;
-  video: string | null;
-  openVid: (id: string | null) => void;
   pic: string | null;
   openPic: (id: string | null) => void;
   cake: { id: string; size: number } | null;
@@ -42,7 +40,6 @@ export function Providers({ settings, children }: { settings: Settings; children
   const [calm, setCalm] = useState(false);
   const [cart, setCart] = useState<Cart>({});
   const [hop, setHop] = useState(0);
-  const [video, setVideo] = useState<string | null>(null);
   const [pic, setPic] = useState<string | null>(null);
   const [cake, setCake] = useState<Ctx["cake"]>(null);
   const [mand, setMand] = useState({ open: false, added: "" });
@@ -71,7 +68,6 @@ export function Providers({ settings, children }: { settings: Settings; children
   }, [cart]);
 
   const closeAll = useCallback(() => {
-    setVideo(null);
     setPic(null);
     setCake(null);
     setMand((m) => ({ ...m, open: false }));
@@ -107,8 +103,6 @@ export function Providers({ settings, children }: { settings: Settings; children
       },
       clear: () => setCart({}),
       hop,
-      video,
-      openVid: setVideo,
       pic,
       openPic: setPic,
       cake,
@@ -117,17 +111,7 @@ export function Providers({ settings, children }: { settings: Settings; children
       openMand: (added = "") => setMand({ open: true, added }),
       closeAll,
     }),
-    [settings, calm, cart, hop, video, pic, cake, mand, closeAll]
+    [settings, calm, cart, hop, pic, cake, mand, closeAll]
   );
   return <C.Provider value={value}>{children}</C.Provider>;
-}
-
-/* Knop die een video opent in het grote venster. */
-export function VidButton({ id, className, children, ...rest }: { id: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const { openVid } = useSite();
-  return (
-    <button type="button" className={className} onClick={() => openVid(id)} {...rest}>
-      {children}
-    </button>
-  );
 }

@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { SITE } from "@/lib/data";
 import { TET_HOME } from "@/lib/generated/tetris";
-import { Cine } from "@/components/Cine";
-import { Icon } from "@/components/Icon";
 import { KerstStrip } from "@/components/KerstStrip";
-import { VidButton } from "@/components/Providers";
 import { Tetris } from "@/components/Tetris";
 import { TodayFlavours } from "@/components/Week";
 
 const LINE_H = "M0,50 C70,38.5 80,38.5 150,38.5 C300,38.5 300,61.5 450,61.5 C600,61.5 600,38.5 750,38.5 C900,38.5 900,61.5 1050,61.5 C1120,61.5 1130,50 1200,50";
 const LINE_V = "M54,0 C54,6 54,6 54,12.5 C54,25 80,25 80,37.5 C80,50 54,50 54,62.5 C54,75 80,75 80,87.5";
+
+/* Alles uit het verhaal van de familie, zie /verhaal. */
+const CIJFERS = [
+  ["1958", "Het jaar waarin de familie haar eerste ijssalon opende"],
+  ["3", "Generaties die het roomijs al draaien"],
+  ["20+", "Smaken in de toog, waar het er ooit acht waren"],
+  ["3 km", "Van de zee tot de boerderij waar de melk vandaan komt"],
+];
 
 const STEPS = [
   { img: "p-koe", alt: "Koe in de stal van boerderij Verstraete", pos: "50% 38%", titel: "Verse hoevemelk", tekst: "De melk komt van Bjorn, drie kilometer van de zee. Twee tot drie keer per week, zonder tussenpersoon." },
@@ -41,15 +46,38 @@ export default function Home() {
             <Link className="btn" data-in="jaar" href="/ijs">
               Onze smaken
             </Link>
-            <VidButton id="ontstaan" className="btn white play">
-              <Icon name="play" />
-              Bekijk ons verhaal
-            </VidButton>
+            <Link className="btn white" href="/verhaal">
+              Lees ons verhaal
+            </Link>
           </div>
         </div>
       </section>
 
-      <Cine />
+      <section className="cine fam">
+        <div className="wrap">
+          <figure className="scherm">
+            <img src="/media/k-vader.jpg" alt="Patrick en Laszlo lachen samen aan de toog" />
+          </figure>
+          <div className="r">
+            <h2>Drie generaties roomijs</h2>
+            <div className="nu">
+              <p className="q">‘Nu sta ik mijn plaats af aan de derde generatie: Laszlo, Gregory en Charlotte, mijn dochter.’</p>
+              <p>Patrick Willaert, tweede generatie</p>
+              <Link className="btn white" href="/verhaal">
+                Lees ons verhaal
+              </Link>
+            </div>
+            <ul className="cijfers">
+              {CIJFERS.map(([n, t]) => (
+                <li key={n}>
+                  <b>{n}</b>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
       <KerstStrip />
 
       <TodayFlavours />

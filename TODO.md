@@ -1,9 +1,6 @@
 # Open punten
 
 ## Nodig voor de site live kan
-- **Volledige video's.** De acht lange video's (`v-*.mp4` en `gregory.mp4`, samen 70 MB) zitten niet in de repo.
-  Host ze (bv. Bunny) en zet `NEXT_PUBLIC_VIDEO_BASE` op die map, of leg ze in `public/media/`.
-  Tot dan opent de grote speler zonder beeld. De korte stille voorproefjes werken wel.
 - **Formulieren versturen niets.** Bestelling en contact tonen de mail alleen op het scherm.
   Aansluiten op een maildienst, met kopie naar de klant bij een bestelling.
 - **Beheerscherm online zetten.** In Vercel: `ADMIN_PASSWORD` instellen en onder Storage een

@@ -1,21 +1,11 @@
 import type { Metadata } from "next";
-import { Carousel } from "@/components/Carousel";
-import { Icon } from "@/components/Icon";
-import { VidButton } from "@/components/Providers";
+import Link from "next/link";
+import { Pills } from "@/components/Pills";
 
 export const metadata: Metadata = {
   title: "Ons verhaal",
   description: "Van een melkronde in 1958 tot de derde generatie vandaag: het verhaal van de familie Willaert en hun roomijs in Nieuwpoort.",
 };
-
-const Vb = ({ id, children }: { id: string; children: React.ReactNode }) => (
-  <VidButton id={id} className="vb">
-    <i>
-      <Icon name="play" />
-    </i>
-    {children}
-  </VidButton>
-);
 
 export default function Page() {
   return (
@@ -37,7 +27,6 @@ export default function Page() {
               <h2>Het begon met een melkronde</h2>
               <p className="q">‘Tijdens de melkronde was er iemand die ijs maakte. Hij proefde ervan en zei: ik ga dat toch eens zelf proberen te maken.’</p>
               <p>Patricks grootvader werd vlak na de oorlog melkboer. Eind jaren vijftig opende de familie een kleine ijssalon in Nieuwpoort.</p>
-              <Vb id="ontstaan">Patrick vertelt, 1 min 11</Vb>
             </div>
             <img src="/media/w-ontstaan.jpg" alt="Patrick Willaert met de zee op de achtergrond" loading="lazy" />
           </li>
@@ -47,7 +36,6 @@ export default function Page() {
               <h2>Patrick neemt over</h2>
               <p className="q">‘Ik heb eerst moeten zagen, want oorspronkelijk wilden mijn ouders dat niet. Dus ik bleef maar zagen, ieder jaar, en dan is het toch gelukt.’</p>
               <p>Hij ging naar acht soorten. Intussen zijn het er meer dan twintig.</p>
-              <Vb id="evolutie">Van vroeger naar nu, 1 min 09</Vb>
             </div>
             <img src="/media/s-toog2.jpg" alt="Bakken roomijs in de toog" loading="lazy" />
           </li>
@@ -65,7 +53,6 @@ export default function Page() {
               <h2>De derde generatie</h2>
               <p className="q">‘Nu sta ik mijn plaats af aan de derde generatie: Laszlo, Gregory en Charlotte, mijn dochter.’</p>
               <p>In de zomer draaien ze roomijs van acht uur ’s morgens tot in de vooravond.</p>
-              <Vb id="generatie">Laszlo over de overname, 46 sec</Vb>
             </div>
             <img src="/media/k-maak.jpg" alt="Laszlo maakt roomijs in het atelier" loading="lazy" />
           </li>
@@ -76,19 +63,25 @@ export default function Page() {
               <h2>Melk van Bjorn</h2>
               <p className="q">‘Het is een puur vers product, dat is het simpelste.’</p>
               <p>Bjorn Verstraete melkt 120 koeien in Nieuwpoort. Gregory stuurt een berichtje, en twee tot drie keer per week komt er verse melk. Er zit niemand tussen.</p>
-              <VidButton id="hoeve" className="btn white">
-                Bekijk de video
-              </VidButton>
             </div>
             <img src="/media/p-koe.jpg" alt="Koe in de stal van boerderij Verstraete" loading="lazy" style={{ objectPosition: "50% 30%", height: "100%", minHeight: 380 }} />
           </div>
         </div>
       </div>
-      <section className="vidsec">
+      <section className="proef">
         <div className="mid wrap">
-          <h2>Alle video’s</h2>
+          <h2>En dan is het aan jou</h2>
+          <p>Het verhaal eindigt elke dag op dezelfde plek: aan onze toog, met een ijsje in de hand.</p>
         </div>
-        <Carousel />
+        <Pills ids={["zo1-59", "zo3-58", "zo1-57", "zo3-26", "zo3-36"]} />
+        <div className="more">
+          <Link className="btn" href="/ijs">
+            Bekijk onze smaken
+          </Link>
+          <Link className="btn soft" href="/onze-zomers">
+            Meer foto’s
+          </Link>
+        </div>
       </section>
     </div>
   );

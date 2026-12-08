@@ -9,7 +9,8 @@ npm run dev      # http://localhost:3005
 
 - `design/index.html` is het goedgekeurde ontwerp ("De luifel"). `npm run extract` haalt daaruit
   `app/design.css`, de vormen van de fotoblokken en de twee fotomozaïeken (`lib/generated/`).
-- `lib/data.ts` bevat alle inhoud die kan wijzigen: taarten, prijzen, weeksmaken, video's, adres.
+- `lib/data.ts` bevat de vaste gegevens van de zaak (adres, telefoon). Prijzen en smaken komen uit het beheerscherm.
+- Het ontwerp bevatte video's; die zijn op vraag van de klant weggelaten en vervangen door foto's en tekst.
 - Het seizoen (zomer, kerst, rest van het jaar) volgt de datum in België en bepaalt wat zichtbaar is
   via `data-in` op de elementen.
 - Open punten staan in `TODO.md`.

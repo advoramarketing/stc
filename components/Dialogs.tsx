@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { fullVideo, poster, vid } from "@/lib/data";
 import { PERSONS, cakeName, euro } from "@/lib/settings";
 import { PICS } from "@/lib/generated/tetris";
 import { Icon } from "./Icon";
@@ -22,22 +21,6 @@ function Modal({ open, onClose, children, ...rest }: { open: boolean; onClose: (
       {children}
     </dialog>
   );
-}
-
-/* Video die zeker stopt en niets meer laadt als het venster dichtgaat. */
-function Clip({ play, src, ...rest }: { play: boolean; src: string } & React.VideoHTMLAttributes<HTMLVideoElement>) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = ref.current!;
-    v.src = src;
-    if (play) v.play().catch(() => {});
-    return () => {
-      v.pause();
-      v.removeAttribute("src");
-      v.load();
-    };
-  }, [play, src]);
-  return <video ref={ref} playsInline {...rest} />;
 }
 
 /* De regels van het mandje, in het zijvenster en op de bestelpagina. */
@@ -73,7 +56,7 @@ export function CartLines() {
 }
 
 function Pick() {
-  const { cake, openCake, add, openMand, calm, settings } = useSite();
+  const { cake, openCake, add, openMand, settings } = useSite();
   const prijs = settings.taartPrijzen;
   const [size, setSize] = useState(6);
   const [qty, setQty] = useState(1);
@@ -88,7 +71,7 @@ function Pick() {
     <Modal id="pick" aria-labelledby="pk-n" open={!!cake} onClose={() => openCake(null)}>
       {id && (
         <div className="g">
-          <Clip key={id} play={!calm} muted loop aria-hidden="true" poster={`/media/g-${id}.jpg`} src={`/media/taart-${id}.mp4`} />
+          <img className="pk-foto" src={`/media/g-${id}.jpg`} alt={`IJstaart ${cakeName(settings, id)} van dichtbij`} />
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -126,15 +109,6 @@ function Pick() {
           </form>
         </div>
       )}
-    </Modal>
-  );
-}
-
-function Player() {
-  const { video, openVid } = useSite();
-  return (
-    <Modal id="player" className="full" aria-label={video ? `Video: ${vid(video).titel}` : "Video"} open={!!video} onClose={() => openVid(null)}>
-      {video && <Clip key={video} play controls poster={poster(video)} src={fullVideo(video)} />}
     </Modal>
   );
 }
@@ -201,7 +175,6 @@ export function Dialogs() {
   return (
     <>
       <Pick />
-      <Player />
       <Box />
       <Mand />
     </>

@@ -23,7 +23,7 @@ export type Settings = {
 export const PERSONS = [4, 6, 8];
 export const DAYS = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"];
 
-/* De taarten liggen vast (foto en video per taart). Naam en beschikbaarheid kan de zaak aanpassen. */
+/* De taarten liggen vast (elke taart heeft haar eigen foto's). Naam en beschikbaarheid kan de zaak aanpassen. */
 const TAARTEN: Taart[] = [
   { id: "vanille", naam: "Vanille", kind: "", actief: true },
   { id: "domino", naam: "Domino", kind: "choc", actief: true },

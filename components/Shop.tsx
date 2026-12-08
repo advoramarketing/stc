@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { type Kind, PERSONS, euro } from "@/lib/settings";
-import { VidButton, useSite } from "./Providers";
+import { useSite } from "./Providers";
 
 const FILTERS: [Kind, string][] = [
   ["", "Alle taarten"],
@@ -12,14 +12,10 @@ const FILTERS: [Kind, string][] = [
 ];
 
 export function Shop() {
-  const { add, openCake, openMand, calm, settings } = useSite();
+  const { add, openCake, openMand, settings } = useSite();
   const taarten = settings.taarten.filter((t) => t.actief);
   const [filter, setFilter] = useState<Kind>("");
   const [sizes, setSizes] = useState<Record<string, number>>({});
-  const hero = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    if (!calm) hero.current?.play().catch(() => {});
-  }, [calm]);
   return (
     <>
       {/* Buiten het kerstseizoen is de winkel dicht. */}
@@ -30,7 +26,7 @@ export function Shop() {
               <h1>Kersttaarten</h1>
               <p>IJstaarten, met de hand afgewerkt. Kies online, haal af in Nieuwpoort.</p>
             </div>
-            <video ref={hero} src="/media/hero-kerst.mp4" poster="/media/hero-kerst.jpg" muted loop playsInline aria-hidden="true" />
+            <img className="sh-foto" src="/media/hero-kerst.jpg" alt="" />
             <div className="fil" role="group" aria-label="Filter op smaak">
               {FILTERS.filter(([k]) => !k || taarten.some((t) => t.kind === k)).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
@@ -82,13 +78,10 @@ export function Shop() {
         </section>
         <section className="wrap sec">
           <div className="band">
-            <img src="/media/gregory.jpg" alt="Gregory vertelt over de kersttaarten" loading="lazy" />
+            <img src="/media/gregory.jpg" alt="Gregory, die de kersttaarten maakt" loading="lazy" />
             <div className="t">
               <h2>Met twaalf aan tafel?</h2>
               <p>Neem twee taarten voor 6 personen, of drie voor 4 personen. Zo heb je meer smaken op tafel, raadt Gregory aan.</p>
-              <VidButton id="gregory" className="btn soft">
-                Bekijk de video
-              </VidButton>
             </div>
           </div>
         </section>
