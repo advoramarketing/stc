@@ -77,7 +77,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
 
   /* 2. De klant. Lukt dit niet, dan is de bestelling er wel: we zeggen dat erbij. */
   const intro = `Dag ${naam},\n\nBedankt voor je bestelling. We hebben ze goed ontvangen en maken alles klaar tegen ${dag}.\n\n${uur ? `We verwachten je rond ${uur}. Lukt dat niet, dan kun je die dag ${AFHAAL_UREN} langskomen.` : `Afhalen kan die dag ${AFHAAL_UREN}.`}`;
-  const slot = `Afhalen doe je in onze zaak: ${SITE.straat}, ${SITE.gemeente}.\n\nWil je iets wijzigen? Antwoord op deze mail of bel ons op ${SITE.tel}. Vermeld je bestelnummer ${nummer}.`;
+  const slot = `Afhalen doe je in onze zaak: ${SITE.straat}, ${SITE.gemeente}. Je betaalt bij het afhalen.\n\nWil je iets wijzigen? Antwoord op deze mail of bel ons op ${SITE.tel}. Vermeld je bestelnummer ${nummer}.`;
   const kopie = await sendMail({
     to: mail,
     replyTo: SHOP_TO,

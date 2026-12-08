@@ -55,6 +55,8 @@ export function Order() {
             <dd>
               {SITE.straat}, {SITE.gemeente}
             </dd>
+            <dt>Betalen</dt>
+            <dd>Bij het afhalen, in de zaak</dd>
           </dl>
           <p>{[...klaar.regels.map(([a, b]) => `${a}: ${b}`), `Totaal: ${klaar.totaal}`].join("\n")}</p>
         </div>
