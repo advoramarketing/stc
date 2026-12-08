@@ -76,15 +76,6 @@ export function Shop() {
             })}
           </ul>
         </section>
-        <section className="wrap sec">
-          <div className="band">
-            <img src="/media/gregory.jpg" alt="Gregory, die de kersttaarten maakt" loading="lazy" />
-            <div className="t">
-              <h2>Met twaalf aan tafel?</h2>
-              <p>Neem twee taarten voor 6 personen, of drie voor 4 personen. Zo heb je meer smaken op tafel, raadt Gregory aan.</p>
-            </div>
-          </div>
-        </section>
         <section className="wrap sec" aria-labelledby="woord-t">
           <div className="woord">
             <video controls playsInline preload="none" poster="/media/gregory-kersttaarten.jpg" aria-label="Video: Gregory vertelt over de kersttaarten">
