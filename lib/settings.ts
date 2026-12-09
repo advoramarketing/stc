@@ -60,7 +60,7 @@ export const DEFAULTS: Settings = {
     { naam: "Liter", prijs: 16 },
   ],
   prijzenExtra: [
-    { naam: "Luikse wafel", prijs: 3 },
+    { naam: "Luikse wafel", prijs: 3.5 },
     { naam: "Discodip", prijs: 0.5 },
     { naam: "M&M’s of marshmallow", prijs: 1 },
     { naam: "Brésilienne of hagelslag", prijs: 1 },
