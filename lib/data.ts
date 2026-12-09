@@ -18,7 +18,7 @@ export const SITE = {
 export const STRIP = ["speculoos", "mokka", "bosvruchten", "domino", "caramel", "aardbei", "chocolade", "praline", "vanille"];
 
 /* ---------- datum ---------- */
-import { DAYS } from "./settings";
+import { DAYS, type Dagsmaken, seizoenOp } from "./settings";
 export const MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
 
 /* Altijd de datum in België, ook als de bezoeker in een andere tijdzone zit. */
@@ -30,15 +30,22 @@ export function belgianToday(now = new Date()) {
   );
   return new Date(p.year, p.month - 1, p.day);
 }
-/* De week van maandag tot zondag rond vandaag, zonder de dagen die de zaak leeg liet. */
-export function weekOf(today: Date, week: [string, string, string][]) {
+/* "2027-07-01" */
+export const sleutel = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/* De week van maandag tot zondag rond een dag: alleen dagen in juli en augustus, of dagen waarvoor er toch smaken zijn. */
+export function weekOf(today: Date, smaken: Dagsmaken) {
   const i = (today.getDay() + 6) % 7;
-  return DAYS.map((name, k) => ({
-    name,
-    date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - i + k),
-    state: (k < i ? "past" : k === i ? "now" : "next") as "past" | "now" | "next",
-    f: week[k],
-  })).filter((d) => d.f.some(Boolean));
+  return DAYS.map((name, k) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i + k);
+    return { name, date, state: (k < i ? "past" : k === i ? "now" : "next") as "past" | "now" | "next", f: smaken[sleutel(date)] ?? null };
+  }).filter((d) => d.f || seizoenOp(d.date) === "zomer");
+}
+/* Voor een voorbeeld buiten de zomer: een dag in de zomer waarvoor smaken zijn opgeladen, anders 7 juli van de volgende zomer. */
+export function zomerdag(today: Date, smaken: Dagsmaken) {
+  if (seizoenOp(today) === "zomer") return today;
+  const k = Object.keys(smaken)[0];
+  if (k) return new Date(+k.slice(0, 4), 6, 7);
+  return new Date(today.getFullYear() + (today.getMonth() > 7 ? 1 : 0), 6, 7);
 }
 export const dm = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 

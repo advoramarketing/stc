@@ -88,12 +88,29 @@ export function Shop() {
           </div>
         </section>
       </div>
+      {/* Buiten het kerstseizoen: alleen uitleg, zonder prijzen of bestellen. */}
       <div className="page wrap" data-in="zomer jaar">
-        <div className="mid">
-          <h1>De kerstwinkel is dicht</h1>
-          <p className="lead">Vanaf half november kan je hier weer ijstaarten bestellen.</p>
-          <Link className="btn" href="/">
-            Naar de website
+        <div className="intro">
+          <h1>Kersttaarten</h1>
+          <p className="lead">
+            Elk jaar maken we voor de feestdagen negen ijstaarten, voor 4, 6 of 8 personen en met de hand afgewerkt. Vanaf half november bestel je ze hier online en haal je ze af in de zaak.
+          </p>
+        </div>
+        <ul className="cakes info">
+          {taarten.map(({ id, naam }) => (
+            <li key={id}>
+              <div className="cake">
+                <span className="im">
+                  <img src={`/media/h-${id}.jpg`} alt={`IJstaart ${naam}`} loading="lazy" />
+                </span>
+                <h2>{naam}</h2>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="more">
+          <Link className="btn soft" href="/ijs">
+            Ons ijs en de prijzen
           </Link>
         </div>
       </div>

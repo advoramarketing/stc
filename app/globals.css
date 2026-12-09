@@ -77,3 +77,33 @@ body.beheer{background:#f6f1ea}
 .linkbtn{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .stc-tst p a{color:inherit;text-decoration:underline}
 .privacy{display:grid;gap:clamp(26px,3vw,38px);max-width:44em}.privacy section{display:grid;gap:10px}.privacy h2{font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.2}.privacy p,.privacy li{line-height:1.6}.privacy ul{margin:0;padding-left:1.2em;list-style:disc;display:grid;gap:6px}.privacy a{color:inherit;text-decoration:underline}
+
+/* seizoenen in het beheer en het voorbeeld */
+.adm-bekijk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.adm-bekijk span{font-weight:600;margin-right:4px}
+.vb{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147482000;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:10px 12px 10px 20px;border-radius:28px;background:var(--ink);color:#fff;font-size:.95rem;box-shadow:0 18px 40px -14px rgba(0,0,0,.5)}
+.vb div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.vb button{min-height:38px;padding:6px 14px;white-space:nowrap;border:1.5px solid rgba(255,255,255,.45);border-radius:99px;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.vb button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}.vb .x{border-color:transparent;text-decoration:underline}
+
+/* smaken van de dag: opladen en nakijken */
+.adm-pdf{display:grid;gap:12px}
+.adm-drop{position:relative;display:grid;gap:4px;justify-items:center;text-align:center;padding:30px 20px;border:2px dashed var(--line);border-radius:var(--r-s);background:var(--sky);cursor:pointer}
+.adm-drop.op,.adm-drop:hover{border-color:var(--acc)}.adm-drop:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.adm-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.adm-drop b{font:500 1.25rem var(--head)}.adm-drop span{color:var(--muted);max-width:34em;line-height:1.45}
+.adm-goed{font-weight:600}
+.adm-pdf>.btn{justify-self:start}
+.adm-zomer{display:grid;gap:8px;scroll-margin-top:20px}
+.adm-zomer-kop{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}.adm-zomer-kop h3{margin:0}.adm-zomer-kop .muted{margin:0!important;flex:1 1 260px}
+.adm-zomer details{border:1.5px solid var(--line);border-radius:var(--r-s);padding:0 16px}
+.adm-zomer summary{display:flex;align-items:center;gap:10px;min-height:52px;font-weight:600;cursor:pointer}
+.adm-zomer summary em{font-style:normal;font-size:.85rem;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff}
+.adm-zomer fieldset{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line)}
+.adm-zomer legend{float:left;font-weight:600}
+.adm-zomer fieldset p{grid-column:2/-1;margin:0;color:var(--acc-2);font-weight:600;font-size:.95rem}
+.adm-zomer fieldset.let input:placeholder-shown{border-color:var(--acc)}
+@media(max-width:640px){.adm-zomer fieldset{grid-template-columns:1fr}.adm-zomer fieldset p{grid-column:auto}}
+
+/* smaken die nog moeten komen, en de kersttaarten als uitleg */
+.week .volgt{grid-column:2/-1;color:var(--muted);font-style:italic}.week .now .volgt{color:#fff}
+.today .volgt{grid-column:1/-1}
+.cakes.info .cake{grid-template-rows:auto auto}.cakes.info .im img{transition:none}.cakes.info .im:hover img{transform:none}

@@ -1,47 +1,37 @@
 "use client";
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { belgianToday, dm, weekOf } from "@/lib/data";
+import { dm, sleutel, weekOf } from "@/lib/data";
 import { useSite } from "./Providers";
 
-/* Vandaag in België. Tot de pagina in de browser draait, is de datum nog niet bekend. */
-function useToday() {
-  const [day, setDay] = useState<Date | null>(null);
-  useEffect(() => {
-    const check = () => {
-      const t = belgianToday();
-      setDay((d) => (d && +d === +t ? d : t));
-    };
-    check();
-    const onVis = () => !document.hidden && check();
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
-  return day;
-}
+const SOORT = ["Roomijs", "Roomijs", "Sorbet"];
 
-/* De drie smaken van vandaag, op de homepagina in de zomerversie. */
+/* De drie smaken van vandaag, op de homepagina in de zomer. */
 export function TodayFlavours() {
-  const { settings } = useSite();
-  const day = useToday();
-  const n = day && weekOf(day, settings.week).find((x) => x.state === "now");
+  const { settings, dag } = useSite();
+  const n = dag && weekOf(dag, settings.smaken).find((x) => x.state === "now");
   if (!n) return null;
-  const smaken = n.f.map((f, i) => ({ f, soort: i < 2 ? "Roomijs" : "Sorbet" })).filter((x) => x.f);
+  const laatste = sleutel(n.date).endsWith("08-31");
   return (
     <section className="sec wrap" data-in="zomer">
       <div className="mid">
         <h2>Vandaag in de toog</h2>
         <p className="muted">
-          {n.name} {dm(n.date)}. Morgen staan er andere.
+          {n.name} {dm(n.date)}.{n.f && (laatste ? " De laatste dag van de zomer." : " Morgen staan er drie andere.")}
         </p>
       </div>
       <ul className="today">
-        {smaken.map((x) => (
-          <li key={x.f}>
-            <small>{x.soort}</small>
-            <strong>{x.f}</strong>
+        {n.f ? (
+          n.f.map((f, i) => (
+            <li key={i}>
+              <small>{SOORT[i]}</small>
+              <strong>{f}</strong>
+            </li>
+          ))
+        ) : (
+          <li className="volgt">
+            <strong>De smaken volgen nog</strong>
           </li>
-        ))}
+        )}
       </ul>
       <div className="more">
         <Link className="btn soft" href="/smaken-van-de-week">
@@ -53,16 +43,15 @@ export function TodayFlavours() {
 }
 
 export function WeekBoard() {
-  const { settings } = useSite();
-  const day = useToday();
-  const w = day ? weekOf(day, settings.week) : [];
+  const { settings, dag } = useSite();
+  const w = dag ? weekOf(dag, settings.smaken) : [];
   return (
     <>
-      {/* In de winterversie zijn er geen weeksmaken. */}
-      <div data-in="kerst">
+      {/* Buiten de zomer: wanneer de dagsmaken terugkomen. */}
+      <div data-in="kerst jaar">
         <div className="mid">
           <h1>Smaken van de week</h1>
-          <p className="lead">In de zomer staan hier elke dag extra smaken. Tot dan vind je onze vaste smaken bij IJs en prijzen.</p>
+          <p className="lead">Van 1 juli tot en met 31 augustus staan er elke dag twee andere roomijssmaken en een sorbet in onze toog, naast onze vaste smaken. Tot in de zomer!</p>
           <Link className="btn" href="/ijs">
             IJs en prijzen
           </Link>
@@ -75,23 +64,33 @@ export function WeekBoard() {
             {w.length > 0 && `Van ${dm(w[0].date)} tot en met ${dm(w[w.length - 1].date)}. `}Elke dag twee andere roomijssmaken en een sorbet, naast onze vaste smaken.
           </p>
         </div>
-        <ol className="week">
-          {w.map((x) => (
-            <li key={x.name} className={x.state} aria-current={x.state === "now" ? "date" : undefined}>
-              <div className="d">
-                {x.state === "now" && <span className="tag">Vandaag</span>}
-                <strong>{x.name}</strong>
-                <small>
-                  {dm(x.date)}
-                  {x.state === "past" && <span className="vh">, voorbij</span>}
-                </small>
-              </div>
-              <span>{x.f[0]}</span>
-              <span>{x.f[1]}</span>
-              {x.f[2] ? <span className="s">{x.f[2]}</span> : <span />}
-            </li>
-          ))}
-        </ol>
+        {dag && w.length === 0 ? (
+          <p className="lead">De smaken van deze week volgen nog. Tot dan vind je onze vaste smaken bij IJs en prijzen.</p>
+        ) : (
+          <ol className="week">
+            {w.map((x) => (
+              <li key={x.name} className={x.state} aria-current={x.state === "now" ? "date" : undefined}>
+                <div className="d">
+                  {x.state === "now" && <span className="tag">Vandaag</span>}
+                  <strong>{x.name}</strong>
+                  <small>
+                    {dm(x.date)}
+                    {x.state === "past" && <span className="vh">, voorbij</span>}
+                  </small>
+                </div>
+                {x.f ? (
+                  <>
+                    <span>{x.f[0]}</span>
+                    <span>{x.f[1]}</span>
+                    <span className="s">{x.f[2]}</span>
+                  </>
+                ) : (
+                  <span className="volgt">De smaken volgen nog</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </>
   );

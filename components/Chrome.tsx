@@ -99,6 +99,9 @@ export function Footer() {
           <li data-in="kerst">
             <Link href="/kerstassortiment">Kerstassortiment</Link>
           </li>
+          <li data-in="zomer jaar">
+            <Link href="/kerstassortiment">Kersttaarten</Link>
+          </li>
           <li data-in="zomer">
             <Link href="/smaken-van-de-week">Smaken van de week</Link>
           </li>

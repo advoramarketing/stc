@@ -1,7 +1,8 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import type { Settings } from "@/lib/settings";
+import { type Seizoen, type Settings, SEIZOENEN, seizoenVan } from "@/lib/settings";
+import { belgianToday, zomerdag } from "@/lib/data";
 import { meet } from "@/lib/pixel";
 
 /* ---------- mandje ---------- */
@@ -14,6 +15,13 @@ const KEY = "stc-mand";
 
 type Ctx = {
   settings: Settings;
+  /* Het seizoen dat de site toont. */
+  seizoen: Seizoen;
+  /* Vandaag in België, of in een zomervoorbeeld een dag in de zomer. null tot de pagina in de browser draait. */
+  dag: Date | null;
+  /* Een seizoen dat de zaak bekijkt via ?voorbeeld=zomer, kerst of jaar. Bezoekers zien dat nooit. */
+  voorbeeld: Seizoen | null;
+  zetVoorbeeld: (s: Seizoen | null) => void;
   total: number;
   calm: boolean;
   cart: Cart;
@@ -36,7 +44,9 @@ export const useSite = () => {
   return c;
 };
 
-export function Providers({ settings, children }: { settings: Settings; children: React.ReactNode }) {
+export const VOORBEELD_KEY = "stc-voorbeeld";
+
+export function Providers({ settings, start, children }: { settings: Settings; start: Seizoen; children: React.ReactNode }) {
   const path = usePathname();
   const [calm, setCalm] = useState(false);
   const [cart, setCart] = useState<Cart>({});
@@ -45,6 +55,47 @@ export function Providers({ settings, children }: { settings: Settings; children
   const [cake, setCake] = useState<Ctx["cake"]>(null);
   const [mand, setMand] = useState({ open: false, added: "" });
   const [loaded, setLoaded] = useState(false);
+  const [vandaag, setVandaag] = useState<Date | null>(null);
+  const [voorbeeld, setVoorbeeld] = useState<Seizoen | null>(null);
+
+  /* Blijft de pagina open staan, dan springt ze na middernacht vanzelf naar de nieuwe dag (en zo nodig naar een ander seizoen). */
+  useEffect(() => {
+    const check = () => {
+      const t = belgianToday();
+      setVandaag((d) => (d && +d === +t ? d : t));
+    };
+    check();
+    const id = setInterval(check, 60000);
+    const onVis = () => !document.hidden && check();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+
+  /* Een voorbeeld blijft staan tijdens het rondklikken, tot je het sluit of het tabblad sluit. */
+  useEffect(() => {
+    let v = new URLSearchParams(location.search).get("voorbeeld");
+    try {
+      if (v && (SEIZOENEN as string[]).includes(v)) sessionStorage.setItem(VOORBEELD_KEY, v);
+      else v = sessionStorage.getItem(VOORBEELD_KEY);
+    } catch {}
+    if (v && (SEIZOENEN as string[]).includes(v)) setVoorbeeld(v as Seizoen);
+  }, []);
+  const zetVoorbeeld = useCallback((v: Seizoen | null) => {
+    try {
+      if (v) sessionStorage.setItem(VOORBEELD_KEY, v);
+      else sessionStorage.removeItem(VOORBEELD_KEY);
+    } catch {}
+    setVoorbeeld(v);
+  }, []);
+
+  const seizoen = voorbeeld ?? (vandaag ? seizoenVan(settings, vandaag) : start);
+  const dag = useMemo(() => (vandaag && voorbeeld === "zomer" ? zomerdag(vandaag, settings.smaken) : vandaag), [vandaag, voorbeeld, settings.smaken]);
+  useEffect(() => {
+    document.body.dataset.season = seizoen;
+  }, [seizoen]);
 
   useEffect(() => {
     setCalm(matchMedia("(prefers-reduced-motion:reduce)").matches);
@@ -74,16 +125,20 @@ export function Providers({ settings, children }: { settings: Settings; children
     setMand((m) => ({ ...m, open: false }));
   }, []);
 
-  /* De kerstwinkel heeft een eigen kop en eigen kleuren. */
+  /* De kerstwinkel heeft een eigen kop en eigen kleuren, alleen in het kerstseizoen. */
   useEffect(() => {
-    document.body.classList.toggle("shop", path === "/kerstassortiment" || path === "/bestelling");
+    document.body.classList.toggle("shop", seizoen === "kerst" && (path === "/kerstassortiment" || path === "/bestelling"));
     document.body.classList.toggle("beheer", path.startsWith("/admin"));
-    closeAll();
-  }, [path, closeAll]);
+  }, [path, seizoen]);
+  useEffect(() => closeAll(), [path, closeAll]);
 
   const value = useMemo<Ctx>(
     () => ({
       settings,
+      seizoen,
+      dag,
+      voorbeeld,
+      zetVoorbeeld,
       total: cartTotal(cart, settings),
       calm,
       cart,
@@ -120,7 +175,7 @@ export function Providers({ settings, children }: { settings: Settings; children
       openMand: (added = "") => setMand({ open: true, added }),
       closeAll,
     }),
-    [settings, calm, cart, hop, pic, cake, mand, closeAll]
+    [settings, seizoen, dag, voorbeeld, zetVoorbeeld, calm, cart, hop, pic, cake, mand, closeAll]
   );
   return <C.Provider value={value}>{children}</C.Provider>;
 }

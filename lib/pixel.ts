@@ -4,7 +4,7 @@
    - Laadt pas nadat de bezoeker "Dat mag" kiest (Belgische cookieregels). Voor die keuze gaat er niets naar Meta.
    - De keuze staat in localStorage onder "stc-meta": "ja" of "nee".
    - meet() mag overal opgeroepen worden: zonder toestemming doet het niets.
-   - Met ?voorbeeld in het adres, op /admin of lokaal wordt er nooit gemeten. */
+   - Met ?voorbeeld in het adres (of een lopend voorbeeld), op /admin of lokaal wordt er nooit gemeten. */
 export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1483880027228703";
 export const KEUZE_KEY = "stc-meta";
 
@@ -22,6 +22,9 @@ const wacht: [string, Record<string, unknown>, string | undefined][] = [];
 export function magMeten() {
   if (!PIXEL_ID || typeof window === "undefined") return false;
   if (new URLSearchParams(location.search).has("voorbeeld")) return false;
+  try {
+    if (sessionStorage.getItem("stc-voorbeeld")) return false;
+  } catch {}
   if (location.pathname.startsWith("/admin")) return false;
   if (location.hostname === "localhost" || location.hostname === "127.0.0.1") return false;
   return true;

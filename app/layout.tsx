@@ -9,6 +9,9 @@ import { Dialogs } from "@/components/Dialogs";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { MetaPixel } from "@/components/MetaPixel";
 import { getSettings } from "@/lib/store";
+import { seizoenVan } from "@/lib/settings";
+import { belgianToday } from "@/lib/data";
+import { Voorbeeld } from "@/components/Voorbeeld";
 
 const fredoka = Fredoka({ subsets: ["latin"], weight: ["400", "500"], variable: "--f-fredoka", display: "swap" });
 const nunito = Nunito({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--f-nunito", display: "swap" });
@@ -22,14 +25,19 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 /* Zet de winkelkleuren op <body> voor de eerste tekenbeurt, zodat er niets verspringt. */
-const boot = `(function(){var l=location.pathname.replace(/\\/$/,'');if(l==='/kerstassortiment'||l==='/bestelling')document.body.classList.add('shop');if(l.indexOf('/admin')===0)document.body.classList.add('beheer')})()`;
+const boot = `(function(){var l=location.pathname.replace(/\\/$/,'');if(document.body.dataset.season==='kerst'&&(l==='/kerstassortiment'||l==='/bestelling'))document.body.classList.add('shop');if(l.indexOf('/admin')===0)document.body.classList.add('beheer')})()`;
+
+/* Elk uur opnieuw opbouwen, zodat de automatische stand op tijd van seizoen wisselt.
+   In de browser springt de site ook zelf, voor wie de pagina openhoudt. */
+export const revalidate = 3600;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
+  const seizoen = seizoenVan(settings, belgianToday());
   return (
     <html lang="nl-BE" className={`${fredoka.variable} ${nunito.variable}`}>
-      {/* winter toont alles met data-in="kerst", zomer alles met data-in="zomer" */}
-      <body data-season={settings.versie === "winter" ? "kerst" : "zomer"} suppressHydrationWarning>
+      {/* Elk seizoen toont alleen wat data-in="kerst", "zomer" of "jaar" heeft, en alles zonder data-in. */}
+      <body data-season={seizoen} suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
           <defs dangerouslySetInnerHTML={{ __html: CLIP_DEFS }} />
@@ -37,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a className="skip" href="#main">
           Naar de inhoud
         </a>
-        <Providers settings={settings}>
+        <Providers settings={settings} start={seizoen}>
           <Header />
           <ShopBar />
           <main id="main" tabIndex={-1} style={{ outline: "none" }}>
@@ -47,6 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Dialogs />
           <ScrollProgress />
           <MetaPixel />
+          <Voorbeeld />
         </Providers>
       </body>
     </html>

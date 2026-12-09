@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { logout, save } from "@/app/admin/actions";
-import { DAYS, PERSONS, type Settings, type Versie, toNum } from "@/lib/settings";
+import { PERSONS, SEIZOENEN, SEIZOEN_NAAM, type Settings, type Versie, seizoenOp, toNum } from "@/lib/settings";
+import { belgianToday } from "@/lib/data";
+import { DagsmakenBeheer } from "./Dagsmaken";
 
 /* In het formulier zijn prijzen tekst, zodat je vrij kan typen ("3,5"). Bij het opslaan worden het getallen. */
 type Rij = { naam: string; prijs: string };
@@ -24,8 +26,10 @@ const toDraft = (s: Settings): Draft => ({
 const regels = (t: string) => t.split("\n").map((x) => x.trim()).filter(Boolean);
 
 const VERSIES: { id: Versie; titel: string; tekst: string }[] = [
-  { id: "winter", titel: "Winter", tekst: "Met de kersttaarten en de kerstwinkel. Bezoekers kunnen taarten bestellen." },
-  { id: "zomer", titel: "Zomer", tekst: "Zonder kersttaarten. De smaken van de week en de zomeruren staan vooraan." },
+  { id: "auto", titel: "Automatisch", tekst: "De site kiest zelf volgens de datum. Kerst van 15 november tot en met 31 december, zomer in juli en augustus, de rest van het jaar daartussen." },
+  { id: "kerst", titel: "Kerst", tekst: "Met de kerstwinkel. Bezoekers kunnen kersttaarten bestellen." },
+  { id: "zomer", titel: "Zomer", tekst: "Met de smaken van de dag en de zomeruren vooraan. De kersttaarten staan er alleen als uitleg." },
+  { id: "jaar", titel: "Rest van het jaar", tekst: "Met de vaste smaken en prijzen. De kersttaarten staan er alleen als uitleg." },
 ];
 
 function Prijslijst({ titel, rijen, onChange }: { titel: string; rijen: Rij[]; onChange: (r: Rij[]) => void }) {
@@ -53,6 +57,8 @@ function Prijslijst({ titel, rijen, onChange }: { titel: string; rijen: Rij[]; o
 
 export function AdminForm({ start, opslag }: { start: Settings; opslag: string }) {
   const [d, setD] = useState<Draft>(() => toDraft(start));
+  const [nu, setNu] = useState<string>("");
+  useEffect(() => setNu(SEIZOEN_NAAM[seizoenOp(belgianToday())]), []);
   const [vuil, setVuil] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; tekst: string } | null>(null);
   const [bezig, go] = useTransition();
@@ -105,21 +111,33 @@ export function AdminForm({ start, opslag }: { start: Settings; opslag: string }
       )}
 
       <section>
-        <h2>Versie van de site</h2>
-        <div className="adm-versie" role="radiogroup" aria-label="Versie van de site">
+        <h2>Seizoen van de site</h2>
+        <div className="adm-versie" role="radiogroup" aria-label="Seizoen van de site">
           {VERSIES.map((v) => (
             <label key={v.id}>
               <input type="radio" name="versie" checked={d.versie === v.id} onChange={() => zet({ versie: v.id })} />
               <strong>{v.titel}</strong>
-              <span>{v.tekst}</span>
+              <span>
+                {v.tekst}
+                {v.id === "auto" && nu && ` Nu is dat: ${nu}.`}
+              </span>
             </label>
           ))}
         </div>
+        <div className="adm-bekijk">
+          <span>Bekijk hoe de site eruitziet in:</span>
+          {SEIZOENEN.map((s) => (
+            <a key={s} className="btn soft adm-klein" href={`/?voorbeeld=${s}`} target="_blank" rel="noopener">
+              {SEIZOEN_NAAM[s]}
+            </a>
+          ))}
+        </div>
+        <p className="muted">Zo&apos;n voorbeeld zie alleen jij, in dat tabblad. Bestellen kan in een voorbeeld niet buiten het kerstseizoen.</p>
       </section>
 
       <section>
         <h2>Kersttaarten</h2>
-        <p className="muted">Alleen zichtbaar in de winterversie.</p>
+        <p className="muted">Te koop in het kerstseizoen. In de andere seizoenen staan ze op de site als uitleg, zonder prijzen.</p>
         <h3>Prijs per taart</h3>
         <div className="adm-drie">
           {PERSONS.map((p) => (
@@ -161,28 +179,12 @@ export function AdminForm({ start, opslag }: { start: Settings; opslag: string }
       </section>
 
       <section>
-        <h2>Smaken van de week</h2>
-        <p className="muted">Alleen zichtbaar in de zomerversie. Per dag twee keer roomijs en één sorbet. Een dag die je leeg laat, wordt niet getoond.</p>
-        <div className="adm-week">
-          <span />
-          <b>Roomijs</b>
-          <b>Roomijs</b>
-          <b>Sorbet</b>
-          {DAYS.map((dag, i) => (
-            <div className="adm-dag" key={dag} role="group" aria-label={dag}>
-              <strong>{dag}</strong>
-              {[0, 1, 2].map((j) => (
-                <input
-                  key={j}
-                  aria-label={`${dag}, ${j < 2 ? `roomijs ${j + 1}` : "sorbet"}`}
-                  value={d.week[i][j]}
-                  maxLength={60}
-                  onChange={(e) => zet({ week: d.week.map((w, a) => (a === i ? (w.map((s, b) => (b === j ? e.target.value : s)) as [string, string, string]) : w)) })}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+        <h2>Smaken van de dag in de zomer</h2>
+        <p className="muted">
+          Laad één PDF op met de drie smaken voor elke dag van 1 juli tot en met 31 augustus. Kijk ze na en klik op Bewaren. In de zomer toont de site daarna elke dag vanzelf de smaken van
+          vandaag en de hele week.
+        </p>
+        <DagsmakenBeheer smaken={d.smaken} onChange={(smaken) => zet({ smaken })} />
       </section>
 
       <section>

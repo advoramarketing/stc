@@ -2,7 +2,7 @@
 import { randomInt } from "node:crypto";
 import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, UREN, belgianToday, geenAfhaling } from "@/lib/data";
 import { SHOP_TO, layout, p, sendMail, tabel } from "@/lib/mail";
-import { DAYS, PERSONS, euro } from "@/lib/settings";
+import { DAYS, PERSONS, euro, seizoenVan } from "@/lib/settings";
 import { getSettings } from "@/lib/store";
 
 export type OrderInput = { naam: string; tel: string; mail: string; dag: string; uur?: string; opmerking: string; cart: Record<string, number>; website?: string };
@@ -18,7 +18,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   if (kort(input?.website, 200)) return { ok: true, nummer: "", dag: "", uur: "", regels: [], totaal: "", kopie: false };
 
   const s = await getSettings();
-  if (s.versie !== "winter") return { ok: false, fout: "De kerstwinkel is op dit moment gesloten." };
+  if (seizoenVan(s, belgianToday()) !== "kerst") return { ok: false, fout: "De kerstwinkel is op dit moment gesloten." };
 
   const naam = kort(input?.naam, 80),
     tel = kort(input?.tel, 30),
