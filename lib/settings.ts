@@ -48,14 +48,14 @@ export const DEFAULTS: Settings = {
   taartPrijzen: { 4: 29, 6: 42, 8: 56 },
   taarten: TAARTEN,
   roomijs: ["Vanille", "Domino", "Chocolade", "Mokka", "Speculoos", "Praliné", "Salted caramel", "Witte chocolade", "Pistache", "Yoghurt-bosvruchten", "Griekse yoghurt-passievrucht", "Kers", "Aardbei", "Banaan", "Meloen"],
-  sorbet: ["Limoncello", "Framboos", "Donkere chocolade", "Mango"],
+  sorbet: ["Limoncello", "Framboos", "Donkere chocolade", "Passievrucht"],
   smaken: {},
   prijzenIjs: [
     { naam: "1 bol", prijs: 3 },
     { naam: "2 bollen", prijs: 5 },
     { naam: "Extra bol", prijs: 2 },
     { naam: "Halve liter", prijs: 9 },
-    { naam: "Liter", prijs: 16 },
+    { naam: "Liter", prijs: 18 },
   ],
   prijzenExtra: [
     { naam: "Luikse wafel", prijs: 3.5 },
