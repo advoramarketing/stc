@@ -4,7 +4,8 @@ import { bewaarBestelling, nummerVrij } from "./orders";
 
 /* Haalt de bestellingen op die vóór het overzicht bestond enkel als mail via Resend verstuurd zijn.
    Bestellingen die al in het overzicht staan, blijven zoals ze zijn. */
-const KEY = process.env.RESEND_API_KEY || "";
+/* Een aparte sleutel met Full access, alleen voor deze import. Na het ophalen mag ze weer weg. */
+const KEY = process.env.RESEND_IMPORT_KEY || process.env.RESEND_API_KEY || "";
 const API = "https://api.resend.com";
 const wacht = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -27,7 +28,7 @@ export async function importeerUitResend(): Promise<ImportResultaat> {
     if (r.status === 401 || r.status === 403)
       return {
         ok: false,
-        fout: "De Resend-sleutel van de site mag alleen mails versturen, niet lezen. Maak in Resend een sleutel met Full access, zet die in Vercel als RESEND_API_KEY en probeer opnieuw.",
+        fout: "De Resend-sleutel mag alleen mails versturen, niet lezen. Maak in Resend een sleutel met Full access, zet die in Vercel als RESEND_IMPORT_KEY, deploy opnieuw en probeer nog eens.",
       };
     if (!r.ok) {
       console.error("Resend-lijst:", r.status, await r.text());
