@@ -4,6 +4,7 @@ import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, UREN, belgianToday, geenAfhal
 import { SHOP_TO, layout, p, sendMail, tabel } from "@/lib/mail";
 import { DAYS, PERSONS, euro, seizoenVan } from "@/lib/settings";
 import { getSettings } from "@/lib/store";
+import { type Bestelling, bewaarBestelling, nummerVrij } from "@/lib/orders";
 
 export type OrderInput = { naam: string; tel: string; mail: string; dag: string; uur?: string; opmerking: string; cart: Record<string, number>; website?: string };
 export type OrderResult = { ok: true; nummer: string; dag: string; uur: string; regels: [string, string][]; totaal: string; kopie: boolean } | { ok: false; fout: string };
@@ -40,6 +41,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   const wanneer = uur ? `${dag}, rond ${uur}` : `${dag}, ${AFHAAL_UREN} (geen uur opgegeven)`;
 
   const regels: [string, string][] = [];
+  const bewaard: Bestelling["regels"] = [];
   let totaal = 0,
     aantal = 0;
   for (const [k, n] of Object.entries(input?.cart && typeof input.cart === "object" ? input.cart : {})) {
@@ -51,11 +53,14 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
     totaal += bedrag;
     aantal += n;
     regels.push([`${n} x ${taart.naam}, ${pers} personen`, euro(bedrag)]);
+    bewaard.push({ tekst: `${n} x ${taart.naam}, ${pers} personen`, aantal: n, taart: taart.naam, personen: +pers, bedrag });
   }
   if (!regels.length) return { ok: false, fout: "Je mandje is leeg." };
   if (aantal > 100) return { ok: false, fout: "Voor zo'n grote bestelling neem je best even contact op." };
 
-  const nummer = `${String(vandaag.getFullYear()).slice(2)}${String(vandaag.getMonth() + 1).padStart(2, "0")}${String(vandaag.getDate()).padStart(2, "0")}-${randomInt(1000, 10000)}`;
+  const maakNummer = () => `${String(vandaag.getFullYear()).slice(2)}${String(vandaag.getMonth() + 1).padStart(2, "0")}${String(vandaag.getDate()).padStart(2, "0")}-${randomInt(1000, 10000)}`;
+  let nummer = maakNummer();
+  for (let i = 0; i < 5 && !(await nummerVrij(nummer)); i++) nummer = maakNummer();
   const metTotaal: [string, string][] = [...regels, ["Totaal", euro(totaal)]];
   const lijst = metTotaal.map(([a, b]) => `${a}: ${b}`).join("\n");
   const klant: [string, string][] = [
@@ -74,6 +79,11 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
     html: layout(`Nieuwe bestelling ${nummer}`, tabel(metTotaal, true) + tabel(klant) + (opmerking ? p(`Opmerking:\n${opmerking}`) : "") + p("Antwoord op deze mail om de klant te bereiken.")),
   });
   if (!zaak.ok) return { ok: false, fout: `Je bestelling kon niet verstuurd worden. Probeer het opnieuw of bel ons op ${SITE.tel}.` };
+
+  /* Bewaren voor het overzicht in het beheer. Lukt dat niet, dan staat de bestelling toch in de mail. */
+  await bewaarBestelling({ nummer, geplaatst: new Date().toISOString(), afhaal: m![0], uur, naam, tel, mail, regels: bewaard, totaal, opmerking }).catch((e) =>
+    console.error("Bestelling bewaren mislukt:", e)
+  );
 
   /* 2. De klant. Lukt dit niet, dan is de bestelling er wel: we zeggen dat erbij. */
   const intro = `Dag ${naam},\n\nBedankt voor je bestelling. We hebben ze goed ontvangen en maken alles klaar tegen ${dag}.\n\n${uur ? `We verwachten je rond ${uur}. Lukt dat niet, dan kun je die dag ${AFHAAL_UREN} langskomen.` : `Afhalen kan die dag ${AFHAAL_UREN}.`}`;

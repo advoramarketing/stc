@@ -55,7 +55,7 @@ function Prijslijst({ titel, rijen, onChange }: { titel: string; rijen: Rij[]; o
   );
 }
 
-export function AdminForm({ start, opslag }: { start: Settings; opslag: string }) {
+export function AdminForm({ start, opslag, bestellingen }: { start: Settings; opslag: string; bestellingen?: React.ReactNode }) {
   const [d, setD] = useState<Draft>(() => toDraft(start));
   const [nu, setNu] = useState<string>("");
   useEffect(() => setNu(SEIZOEN_NAAM[seizoenOp(belgianToday())]), []);
@@ -109,6 +109,8 @@ export function AdminForm({ start, opslag }: { start: Settings; opslag: string }
           Er is nog geen database gekoppeld, dus opslaan lukt nog niet. Voeg in Vercel onder Storage een Upstash Redis-database toe.
         </p>
       )}
+
+      {bestellingen}
 
       <section>
         <h2>Seizoen van de site</h2>

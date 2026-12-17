@@ -27,8 +27,8 @@ export default function Page() {
           <h2>Als je een taart bestelt</h2>
           <p>
             We vragen je naam, telefoonnummer en e-mailadres, je afhaaldag en eventueel een opmerking. Die hebben we nodig om je bestelling klaar te zetten, je een
-            bevestiging te mailen en je te bellen als er iets is. De bestelling komt als mail bij ons binnen. We gebruiken ze niet voor reclame en geven ze aan niemand
-            anders door.
+            bevestiging te mailen en je te bellen als er iets is. De bestelling komt als mail bij ons binnen en staat ook in het beheer van onze website, waar alleen wij
+            ze kunnen zien. We gebruiken ze niet voor reclame en geven ze aan niemand anders door.
           </p>
         </section>
 
@@ -40,7 +40,7 @@ export default function Page() {
         <section>
           <h2>Wie helpt ons daarbij</h2>
           <ul>
-            <li>Vercel host onze website.</li>
+            <li>Vercel host onze website. Upstash bewaart de instellingen van de site en de bestellingen.</li>
             <li>Resend verstuurt de mails van bestellingen en vragen.</li>
             <li>Meta (Facebook en Instagram) krijgt alleen gegevens als je meten toestaat, zie hieronder.</li>
           </ul>
@@ -71,7 +71,7 @@ export default function Page() {
 
         <section>
           <h2>Hoe lang</h2>
-          <p>Bestellingen en vragen houden we bij zolang we ze nodig hebben om ze af te handelen, en daarna enkel zolang de wet dat vraagt voor onze boekhouding.</p>
+          <p>In het beheer van de website worden bestellingen twee maanden na de afhaaldag vanzelf gewist. Bestellingen en vragen in onze mailbox houden we bij zolang we ze nodig hebben om ze af te handelen, en daarna enkel zolang de wet dat vraagt voor onze boekhouding.</p>
         </section>
 
         <section>

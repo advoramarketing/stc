@@ -107,3 +107,22 @@ body.beheer{background:#f6f1ea}
 .week .volgt{grid-column:2/-1;color:var(--muted);font-style:italic}.week .now .volgt{color:#fff}
 .today .volgt{grid-column:1/-1}
 .cakes.info .cake{grid-template-rows:auto auto}.cakes.info .im img{transition:none}.cakes.info .im:hover img{transform:none}
+
+/* Bestellingen in het beheer */
+.bst-laatste{font-size:1.05rem;line-height:1.5}
+.bst-zicht{display:flex;gap:8px;flex-wrap:wrap}
+.bst-zicht button{min-height:42px;padding:8px 18px;border:1.5px solid var(--line);border-radius:99px;background:#fff;font-weight:600;cursor:pointer}
+.bst-zicht button[aria-pressed=true]{border-color:var(--acc);background:var(--sky)}
+.bst-lijst .adm-zomer summary i{font-style:normal;font-size:.85rem;color:var(--muted)}
+.bst-lijst .adm-zomer summary em{background:var(--ink)}
+.bst-som{margin:4px 0 12px;padding:12px 16px;border-radius:var(--r-s);background:var(--sky)}
+.bst-som ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:2px}
+.bst-nieuw{display:grid;gap:10px}
+.bst{display:grid;gap:8px;margin-bottom:12px;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-s);min-width:0}
+.bst.af{opacity:.55}
+.bst header{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}.bst header strong{font-size:1.1rem}.bst header span{color:var(--muted);margin-right:auto}
+.bst ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.bst li{display:flex;justify-content:space-between;gap:12px}.bst li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bst li.t{font-weight:700;border-top:1px solid var(--line);padding-top:4px}
+.bst .opm{margin:0;padding:8px 12px;border-left:3px solid var(--acc);background:var(--sky);white-space:pre-wrap}
+.bst .muted{margin:0!important;font-size:.95rem;overflow-wrap:anywhere}

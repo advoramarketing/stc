@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { checkPassword, endSession, isAdmin, startSession } from "@/lib/auth";
 import { sanitize } from "@/lib/settings";
 import { saveSettings } from "@/lib/store";
+import { zetAfgehaald } from "@/lib/orders";
 
 export async function login(_: string | null, form: FormData): Promise<string | null> {
   if (!checkPassword(String(form.get("wachtwoord") || ""))) {
@@ -30,4 +31,13 @@ export async function save(draft: unknown): Promise<{ ok: boolean; fout?: string
   /* Alle pagina's opnieuw opbouwen met de nieuwe gegevens. */
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+export async function afgehaald(nummer: unknown, v: unknown): Promise<boolean> {
+  if (!(await isAdmin()) || typeof nummer !== "string" || !/^\d{6}-\d{4}$/.test(nummer)) return false;
+  try {
+    return await zetAfgehaald(nummer, v === true);
+  } catch {
+    return false;
+  }
 }
