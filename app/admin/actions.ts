@@ -5,6 +5,7 @@ import { checkPassword, endSession, isAdmin, startSession } from "@/lib/auth";
 import { sanitize } from "@/lib/settings";
 import { saveSettings } from "@/lib/store";
 import { zetAfgehaald } from "@/lib/orders";
+import { type ImportResultaat, importeerUitResend } from "@/lib/resendImport";
 
 export async function login(_: string | null, form: FormData): Promise<string | null> {
   if (!checkPassword(String(form.get("wachtwoord") || ""))) {
@@ -39,5 +40,15 @@ export async function afgehaald(nummer: unknown, v: unknown): Promise<boolean> {
     return await zetAfgehaald(nummer, v === true);
   } catch {
     return false;
+  }
+}
+
+export async function importeer(): Promise<ImportResultaat> {
+  if (!(await isAdmin())) return { ok: false, fout: "Je bent niet meer ingelogd. Herlaad de pagina en log opnieuw in." };
+  try {
+    return await importeerUitResend();
+  } catch (e) {
+    console.error("Import uit Resend mislukt:", e);
+    return { ok: false, fout: "Ophalen is mislukt. Probeer het straks opnieuw." };
   }
 }

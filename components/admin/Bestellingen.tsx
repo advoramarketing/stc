@@ -1,7 +1,7 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { afgehaald as zetAfgehaald } from "@/app/admin/actions";
+import { afgehaald as zetAfgehaald, importeer } from "@/app/admin/actions";
 import { MONTHS, belgianToday, sleutel } from "@/lib/data";
 import type { Bestelling } from "@/lib/orders";
 import { DAYS, euro } from "@/lib/settings";
@@ -70,11 +70,26 @@ function Kaart({ b, metDag, onAf }: { b: Bestelling; metDag?: boolean; onAf: (v:
 
 export function Bestellingen({ start, fout }: { start: Bestelling[]; fout?: string }) {
   const [lijst, setLijst] = useState(start);
+  /* Na Vernieuwen of ophalen komt er een nieuwe lijst van de server. */
+  useEffect(() => setLijst(start), [start]);
   const [zicht, setZicht] = useState<"dag" | "nieuw">("dag");
   const [melding, setMelding] = useState("");
   const [laden, go] = useTransition();
+  const [ophalen, setOphalen] = useState<{ bezig?: boolean; tekst?: string; fout?: boolean }>({});
   const router = useRouter();
   const vandaag = sleutel(belgianToday());
+
+  const haalOud = async () => {
+    setOphalen({ bezig: true, tekst: "Bezig met ophalen. Dat kan een minuutje duren…" });
+    const r = await importeer();
+    if (!r.ok) return setOphalen({ tekst: r.fout, fout: true });
+    setOphalen({
+      tekst:
+        (r.gevonden ? `${r.gevonden} bestelmails gevonden in Resend, ${r.nieuw} ${r.nieuw === 1 ? "bestelling" : "bestellingen"} toegevoegd.` : "Er staan geen bestelmails in Resend.") +
+        (r.onleesbaar ? ` ${r.onleesbaar} konden niet gelezen worden, die staan wel in de mailbox.` : ""),
+    });
+    go(() => router.refresh());
+  };
 
   const af = (nummer: string, v: boolean) => {
     setLijst((l) => l.map((b) => (b.nummer === nummer ? { ...b, afgehaald: v } : b)));
@@ -120,6 +135,16 @@ export function Bestellingen({ start, fout }: { start: Bestelling[]; fout?: stri
         <button type="button" className="btn soft adm-klein" disabled={laden} onClick={() => go(() => router.refresh())}>
           {laden ? "Bezig…" : "Vernieuwen"}
         </button>
+      </div>
+      <div className="bst-oud">
+        <button type="button" className="btn soft adm-klein" disabled={ophalen.bezig} onClick={haalOud}>
+          {ophalen.bezig ? "Bezig…" : "Oude bestellingen ophalen uit Resend"}
+        </button>
+        {ophalen.tekst && (
+          <p role="status" className={ophalen.fout ? "adm-fout" : "adm-goed"}>
+            {ophalen.tekst}
+          </p>
+        )}
       </div>
       {fout ? (
         <p className="adm-fout">{fout}</p>

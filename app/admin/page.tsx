@@ -6,6 +6,9 @@ import { Login } from "@/components/admin/Login";
 import { Bestellingen } from "@/components/admin/Bestellingen";
 import { type Bestelling, alleBestellingen } from "@/lib/orders";
 
+/* Oude bestellingen ophalen uit Resend kan even duren. */
+export const maxDuration = 120;
+
 export const metadata: Metadata = { title: "Beheer", robots: { index: false, follow: false } };
 
 export default async function Page() {
