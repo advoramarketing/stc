@@ -17,6 +17,7 @@ export function Order() {
   const [fout, setFout] = useState("");
   const [bezig, go] = useTransition();
   const [min, setMin] = useState("");
+  const [dagInfo, setDagInfo] = useState(false);
   const done = useRef<HTMLHeadingElement>(null);
   const n = cartCount(cart);
   useEffect(() => setMin(iso(eersteAfhaaldag(belgianToday()))), []);
@@ -137,7 +138,7 @@ export function Order() {
           <div className="duo">
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
-              <input id="o-date" name="dag" type="date" min={min} required onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
+              <input id="o-date" name="dag" type="date" min={min} required aria-describedby="o-date-info" onFocus={() => setDagInfo(true)} onClick={() => setDagInfo(true)} onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
             </div>
             <div className="field">
               <label htmlFor="o-uur">
@@ -151,6 +152,9 @@ export function Order() {
               </select>
             </div>
           </div>
+          <p id="o-date-info" className="daginfo" aria-live="polite" hidden={!dagInfo}>
+            Bedankt voor je enthousiasme! Onze kersttaarten maken we op bestelling, ze staan dus niet kant-en-klaar te wachten. Daarom kun je online ten vroegste voor overmorgen bestellen. Wil je vandaag of morgen afhalen? Bel ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is.
+          </p>
           <div className="field">
             <label htmlFor="o-note">
               Opmerking <span>(niet verplicht)</span>
