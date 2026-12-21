@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { type OrderResult, placeOrder } from "@/app/bestelling/actions";
-import { AFHAAL_UREN, GEEN_AFHALING, SITE, UREN, belgianToday, geenAfhaling } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, SITE, TE_KORT, UREN, belgianToday, eersteAfhaaldag, geenAfhaling } from "@/lib/data";
 import { euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
 import { cartCount, split, useSite } from "./Providers";
@@ -19,7 +19,7 @@ export function Order() {
   const [min, setMin] = useState("");
   const done = useRef<HTMLHeadingElement>(null);
   const n = cartCount(cart);
-  useEffect(() => setMin(iso(belgianToday())), []);
+  useEffect(() => setMin(iso(eersteAfhaaldag(belgianToday()))), []);
   /* Naar het bestelformulier met iets in het mandje: één keer InitiateCheckout. */
   const gemeten = useRef(false);
   useEffect(() => {
@@ -90,7 +90,7 @@ export function Order() {
     <div>
       <div className="intro">
         <h1>Je gegevens</h1>
-        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Afhalen kan {AFHAAL_UREN}, niet op 25 december en 1 januari. Je krijgt een bevestiging per mail.</p>
+        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Afhalen kan {AFHAAL_UREN}, niet op 25 december en 1 januari. Online bestellen kan ten vroegste voor overmorgen. Voor vandaag of morgen bel je ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is. Je krijgt een bevestiging per mail.</p>
       </div>
       <div className="cols">
         <form
@@ -137,7 +137,7 @@ export function Order() {
           <div className="duo">
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
-              <input id="o-date" name="dag" type="date" min={min} required onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : "")} />
+              <input id="o-date" name="dag" type="date" min={min} required onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
             </div>
             <div className="field">
               <label htmlFor="o-uur">
