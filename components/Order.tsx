@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { type OrderResult, placeOrder } from "@/app/bestelling/actions";
-import { AFHAAL_UREN, GEEN_AFHALING, SITE, TE_KORT, UREN, belgianToday, eersteAfhaaldag, geenAfhaling } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, SITE, TE_KORT, UREN, WINTER, belgianToday, eersteAfhaaldag, geenAfhaling, inWinterpauze } from "@/lib/data";
 import { euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
 import { cartCount, split, useSite } from "./Providers";
@@ -138,7 +138,7 @@ export function Order() {
           <div className="duo">
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
-              <input id="o-date" name="dag" type="date" min={min} required aria-describedby="o-date-info" onFocus={() => setDagInfo(true)} onClick={() => setDagInfo(true)} onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
+              <input id="o-date" name="dag" type="date" min={min} required aria-describedby="o-date-info" onFocus={() => setDagInfo(true)} onClick={() => setDagInfo(true)} onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : inWinterpauze(e.currentTarget.value) ? WINTER : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
             </div>
             <div className="field">
               <label htmlFor="o-uur">

@@ -1,6 +1,6 @@
 "use server";
 import { randomInt } from "node:crypto";
-import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, TE_KORT, UREN, belgianToday, eersteAfhaaldag, geenAfhaling } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, TE_KORT, WINTER, UREN, belgianToday, eersteAfhaaldag, geenAfhaling, inWinterpauze } from "@/lib/data";
 import { SHOP_TO, layout, p, sendMail, tabel } from "@/lib/mail";
 import { DAYS, PERSONS, euro, seizoenVan } from "@/lib/settings";
 import { getSettings } from "@/lib/store";
@@ -36,6 +36,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   if (+d < +vandaag) return { ok: false, fout: "De afhaaldag ligt in het verleden." };
   if (+d < +eersteAfhaaldag(vandaag)) return { ok: false, fout: TE_KORT };
   if (geenAfhaling(m![0])) return { ok: false, fout: GEEN_AFHALING };
+  if (inWinterpauze(m![0])) return { ok: false, fout: WINTER };
   if (+d > +vandaag + 120 * 864e5) return { ok: false, fout: "Kies een afhaaldag binnen de komende maanden." };
   const dag = `${DAYS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
   const uur = UREN.includes(kort(input?.uur, 5)) ? kort(input?.uur, 5) : "";
