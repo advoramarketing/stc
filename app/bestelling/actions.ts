@@ -1,6 +1,6 @@
 "use server";
 import { randomInt } from "node:crypto";
-import { AFHAAL_UREN, GEEN_AFHALING, MONTHS, SITE, TE_KORT, WINTER, UREN, belgianToday, eersteAfhaaldag, geenAfhaling, inWinterpauze } from "@/lib/data";
+import { AFHAAL_UREN, DICHT, GEEN_AFHALING, MONTHS, SITE, TE_KORT, WINTER, UREN, belgianToday, eersteAfhaaldag, geenAfhaling, inWinterpauze, onlineDicht } from "@/lib/data";
 import { SHOP_TO, layout, p, sendMail, tabel } from "@/lib/mail";
 import { DAYS, PERSONS, euro, seizoenVan } from "@/lib/settings";
 import { getSettings } from "@/lib/store";
@@ -34,6 +34,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   if (!d || d.getMonth() !== +m![2] - 1) return { ok: false, fout: "Kies een afhaaldag." };
   const vandaag = belgianToday();
   if (+d < +vandaag) return { ok: false, fout: "De afhaaldag ligt in het verleden." };
+  if (onlineDicht(vandaag)) return { ok: false, fout: DICHT };
   if (+d < +eersteAfhaaldag(vandaag)) return { ok: false, fout: TE_KORT };
   if (geenAfhaling(m![0])) return { ok: false, fout: GEEN_AFHALING };
   if (inWinterpauze(m![0])) return { ok: false, fout: WINTER };
