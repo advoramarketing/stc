@@ -63,6 +63,6 @@ export const WINTER = `Van 1 januari tot de krokusvakantie zijn we gesloten. Wil
 /** Online bestellen kan ten vroegste voor morgen: voor vandaag enkel telefonisch. */
 export const eersteAfhaaldag = (today: Date) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
 export const TE_KORT = `Voor afhalen vandaag kun je niet online bestellen. Bel ons op ${SITE.tel}, dan kijken we wat er nog beschikbaar is.`;
-/** Op 23, 24, 30 en 31 december kan er helemaal niet online besteld worden, enkel telefonisch. */
-export const onlineDicht = (today: Date) => today.getMonth() === 11 && [23, 24, 30, 31].includes(today.getDate());
-export const DICHT = `Vandaag kun je niet online bestellen. Bel ons op ${SITE.tel}, dan kijken we wat er nog beschikbaar is.`;
+/** Afhalen op 23, 24, 30 en 31 december kan enkel na telefonische bestelling. Verwacht "jjjj-mm-dd". */
+export const enkelTelefonisch = (iso: string) => /-12-(23|24|30|31)$/.test(iso);
+export const TELEFONISCH = `Voor afhalen op 23, 24, 30 of 31 december kun je niet online bestellen. Bel ons op ${SITE.tel}, dan kijken we wat er nog beschikbaar is.`;

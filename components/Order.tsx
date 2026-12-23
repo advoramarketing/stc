@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { type OrderResult, placeOrder } from "@/app/bestelling/actions";
-import { AFHAAL_UREN, DICHT, GEEN_AFHALING, SITE, TE_KORT, UREN, WINTER, belgianToday, eersteAfhaaldag, geenAfhaling, inWinterpauze, onlineDicht } from "@/lib/data";
+import { AFHAAL_UREN, GEEN_AFHALING, TELEFONISCH, SITE, TE_KORT, UREN, WINTER, belgianToday, eersteAfhaaldag, geenAfhaling, inWinterpauze, enkelTelefonisch } from "@/lib/data";
 import { euro } from "@/lib/settings";
 import { CartLines } from "./Dialogs";
 import { cartCount, split, useSite } from "./Providers";
@@ -20,11 +20,7 @@ export function Order() {
   const [dagInfo, setDagInfo] = useState(false);
   const done = useRef<HTMLHeadingElement>(null);
   const n = cartCount(cart);
-  const [dicht, setDicht] = useState(false);
-  useEffect(() => {
-    setMin(iso(eersteAfhaaldag(belgianToday())));
-    setDicht(onlineDicht(belgianToday()));
-  }, []);
+  useEffect(() => setMin(iso(eersteAfhaaldag(belgianToday()))), []);
   /* Naar het bestelformulier met iets in het mandje: één keer InitiateCheckout. */
   const gemeten = useRef(false);
   useEffect(() => {
@@ -91,18 +87,11 @@ export function Order() {
         </Link>
       </div>
     );
-  if (dicht)
-    return (
-      <div className="mid">
-        <h1>Vandaag enkel telefonisch</h1>
-        <p className="lead">{DICHT} Je mandje blijft bewaard.</p>
-      </div>
-    );
   return (
     <div>
       <div className="intro">
         <h1>Je gegevens</h1>
-        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Afhalen kan {AFHAAL_UREN}, niet op 25 december en 1 januari. Online bestellen kan ten vroegste voor morgen. Voor vandaag bel je ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is. Je krijgt een bevestiging per mail.</p>
+        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Afhalen kan {AFHAAL_UREN}, niet op 25 december en 1 januari. Online bestellen kan ten vroegste voor morgen. Voor afhalen op 23, 24, 30 of 31 december bestel je telefonisch. Voor vandaag bel je ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is. Je krijgt een bevestiging per mail.</p>
       </div>
       <div className="cols">
         <form
@@ -149,7 +138,7 @@ export function Order() {
           <div className="duo">
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
-              <input id="o-date" name="dag" type="date" min={min} required aria-describedby="o-date-info" onFocus={() => setDagInfo(true)} onClick={() => setDagInfo(true)} onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : inWinterpauze(e.currentTarget.value) ? WINTER : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
+              <input id="o-date" name="dag" type="date" min={min} required aria-describedby="o-date-info" onFocus={() => setDagInfo(true)} onClick={() => setDagInfo(true)} onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : enkelTelefonisch(e.currentTarget.value) ? TELEFONISCH : inWinterpauze(e.currentTarget.value) ? WINTER : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
             </div>
             <div className="field">
               <label htmlFor="o-uur">
@@ -164,7 +153,7 @@ export function Order() {
             </div>
           </div>
           <p id="o-date-info" className="daginfo" aria-live="polite" hidden={!dagInfo}>
-            Bedankt voor je enthousiasme! Online kun je ten vroegste bestellen om morgen af te halen. Wil je vandaag nog een taart? Bel ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is.
+            Bedankt voor je enthousiasme! Online kun je ten vroegste bestellen om morgen af te halen. Wil je vandaag een taart, of op 23, 24, 30 of 31 december? Bel ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is.
           </p>
           <div className="field">
             <label htmlFor="o-note">
