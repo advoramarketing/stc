@@ -91,7 +91,7 @@ export function Order() {
     <div>
       <div className="intro">
         <h1>Je gegevens</h1>
-        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Afhalen kan {AFHAAL_UREN}, niet op 25 december en 1 januari. Online bestellen kan ten vroegste voor morgen. Voor afhalen op 23, 24, 30 of 31 december bestel je telefonisch. Voor vandaag bel je ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is. Je krijgt een bevestiging per mail.</p>
+        <p className="lead">Vul in wie de taarten afhaalt, en wanneer. Afhalen kan {AFHAAL_UREN}, niet op 25 december en 1 januari. Online bestellen kan ten vroegste voor morgen. Voor afhalen op 24 of 31 december bestel je de dag ervoor telefonisch. Voor vandaag bel je ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is. Je krijgt een bevestiging per mail.</p>
       </div>
       <div className="cols">
         <form
@@ -138,7 +138,7 @@ export function Order() {
           <div className="duo">
             <div className="field">
               <label htmlFor="o-date">Afhaaldag</label>
-              <input id="o-date" name="dag" type="date" min={min} required aria-describedby="o-date-info" onFocus={() => setDagInfo(true)} onClick={() => setDagInfo(true)} onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : enkelTelefonisch(e.currentTarget.value) ? TELEFONISCH : inWinterpauze(e.currentTarget.value) ? WINTER : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
+              <input id="o-date" name="dag" type="date" min={min} required aria-describedby="o-date-info" onFocus={() => setDagInfo(true)} onClick={() => setDagInfo(true)} onChange={(e) => e.currentTarget.setCustomValidity(geenAfhaling(e.currentTarget.value) ? GEEN_AFHALING : enkelTelefonisch(e.currentTarget.value, belgianToday()) ? TELEFONISCH : inWinterpauze(e.currentTarget.value) ? WINTER : min && e.currentTarget.value && e.currentTarget.value < min ? TE_KORT : "")} />
             </div>
             <div className="field">
               <label htmlFor="o-uur">
@@ -153,7 +153,7 @@ export function Order() {
             </div>
           </div>
           <p id="o-date-info" className="daginfo" aria-live="polite" hidden={!dagInfo}>
-            Bedankt voor je enthousiasme! Online kun je ten vroegste bestellen om morgen af te halen. Wil je vandaag een taart, of op 23, 24, 30 of 31 december? Bel ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is.
+            Bedankt voor je enthousiasme! Online kun je ten vroegste bestellen om morgen af te halen. Voor 24 en 31 december bestel je online ten laatste twee dagen vooraf. Wil je vandaag nog een taart, of is het daarvoor te laat? Bel ons op {SITE.tel}, dan kijken we wat er nog beschikbaar is.
           </p>
           <div className="field">
             <label htmlFor="o-note">

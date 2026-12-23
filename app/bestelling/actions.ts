@@ -36,7 +36,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   if (+d < +vandaag) return { ok: false, fout: "De afhaaldag ligt in het verleden." };
   if (+d < +eersteAfhaaldag(vandaag)) return { ok: false, fout: TE_KORT };
   if (geenAfhaling(m![0])) return { ok: false, fout: GEEN_AFHALING };
-  if (enkelTelefonisch(m![0])) return { ok: false, fout: TELEFONISCH };
+  if (enkelTelefonisch(m![0], vandaag)) return { ok: false, fout: TELEFONISCH };
   if (inWinterpauze(m![0])) return { ok: false, fout: WINTER };
   if (+d > +vandaag + 120 * 864e5) return { ok: false, fout: "Kies een afhaaldag binnen de komende maanden." };
   const dag = `${DAYS[(d.getDay() + 6) % 7].toLowerCase()} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
